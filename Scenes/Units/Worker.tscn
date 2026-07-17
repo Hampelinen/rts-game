@@ -1,0 +1,48 @@
+[gd_scene load_steps=8 format=3 uid="uid://df8kyrdpswhlh"]
+
+[ext_resource type="Script" uid="uid://b4kqg8ggnsgbo" path="res://Scripts/units/Unit.gd" id="1_s0uba"]
+[ext_resource type="Material" uid="uid://dip4ceiukqlaq" path="res://Scenes/Units/Worker.tres" id="2_31c0j"]
+[ext_resource type="Texture2D" uid="uid://cmr5e34t4kd7y" path="res://Assets/Sprites/building_selected.png" id="3_f0bah"]
+[ext_resource type="PackedScene" uid="uid://di7v26bsik0py" path="res://Assets/Blender Files/Worker 2.glb" id="3_lbg10"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_pu23c"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_s0uba"]
+
+[sub_resource type="PrismMesh" id="PrismMesh_f0bah"]
+
+[node name="Worker" type="CharacterBody3D" groups=["units"]]
+transform = Transform3D(0.25, 0, 0, 0, 0.25, 0, 0, 0, 0.25, 0, 0, 0)
+script = ExtResource("1_s0uba")
+unit_type = "Worker"
+
+[node name="unit_graphics" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+visible = false
+material_override = ExtResource("2_31c0j")
+mesh = SubResource("CapsuleMesh_pu23c")
+
+[node name="Worker 2" parent="." instance=ExtResource("3_lbg10")]
+transform = Transform3D(-0.5, 0, 7.54979e-08, 0, 0.5, 0, -7.54979e-08, 0, -0.5, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0, 0.492161, 0)
+shape = SubResource("CapsuleShape3D_s0uba")
+
+[node name="Timer" type="Timer" parent="."]
+
+[node name="RayCast3D" type="RayCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.34634, 0)
+
+[node name="facing arrow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 1.06581e-14, 3.97047e-22, 0, -4.37114e-08, 0.1, 1.06581e-14, -1, -4.37114e-09, 0, 0.408, -1.16155)
+visible = false
+material_override = ExtResource("2_31c0j")
+mesh = SubResource("PrismMesh_f0bah")
+
+[node name="Selected" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 0, 0)
+visible = false
+texture = ExtResource("3_f0bah")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]

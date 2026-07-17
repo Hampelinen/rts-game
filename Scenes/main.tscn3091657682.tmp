@@ -1,0 +1,61 @@
+[gd_scene load_steps=7 format=3 uid="uid://chjgi1yh3565o"]
+
+[ext_resource type="Script" uid="uid://enx1iaxu5f26" path="res://Scripts/game_manager.gd" id="1_jjgbg"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_7u77a"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jjgbg"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7u77a"]
+albedo_color = Color(0, 0.239216, 0, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7u77a"]
+
+[sub_resource type="Environment" id="Environment_jjgbg"]
+background_mode = 2
+
+[node name="Main" type="Node3D"]
+
+[node name="Ground" type="StaticBody3D" parent="."]
+physics_material_override = SubResource("PhysicsMaterial_7u77a")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+transform = Transform3D(60, 0, 0, 0, 2, 0, 0, 0, 60, 0, -1, 0)
+shape = SubResource("BoxShape3D_jjgbg")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(60, 0, 0, 0, 2, 0, 0, 0, 60, 0, -1, 0)
+material_override = SubResource("StandardMaterial3D_7u77a")
+mesh = SubResource("BoxMesh_7u77a")
+
+[node name="RTSCameraRig" type="Node3D" parent="."]
+
+[node name="Elevation" type="Node3D" parent="RTSCameraRig"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 20, 0)
+
+[node name="Camera3D" type="Camera3D" parent="RTSCameraRig/Elevation"]
+transform = Transform3D(1, 0, 0, 0, 0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 0, 0)
+
+[node name="GameManager" type="Node3D" parent="."]
+script = ExtResource("1_jjgbg")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_jjgbg")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.505627, 0.862752, 0, -0.862752, 0.505627, 0, 30, 0)
+light_color = Color(1, 0.631373, 0, 1)
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="TextureButton" type="Button" parent="CanvasLayer"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -40.0
+offset_right = 40.0
+grow_vertical = 0
+text = "Place building
+"
+
+[connection signal="pressed" from="CanvasLayer/TextureButton" to="GameManager" method="_on_PlaceBuildingButton_pressed"]

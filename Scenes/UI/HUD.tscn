@@ -1,0 +1,91 @@
+[gd_scene load_steps=2 format=3 uid="uid://d4hr46s175mpw"]
+
+[ext_resource type="Script" uid="uid://ctnr8w2ogorv5" path="res://Scripts/HUD.gd" id="1_omqfp"]
+
+[node name="Hud" type="CanvasLayer"]
+script = ExtResource("1_omqfp")
+
+[node name="ResourceBar" type="HBoxContainer" parent="."]
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 23.0
+grow_horizontal = 2
+alignment = 1
+
+[node name="GoldLabel" type="Label" parent="ResourceBar"]
+layout_mode = 2
+
+[node name="WoodLabel" type="Label" parent="ResourceBar"]
+layout_mode = 2
+
+[node name="StoneLabel" type="Label" parent="ResourceBar"]
+layout_mode = 2
+
+[node name="PopulationLabel" type="Label" parent="ResourceBar"]
+layout_mode = 2
+
+[node name="ActionPanel" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = -198.0
+offset_right = 310.0
+offset_bottom = 2.0
+grow_vertical = 0
+
+[node name="HQPanel" type="VBoxContainer" parent="ActionPanel"]
+visible = false
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 0
+
+[node name="HQ" type="Label" parent="ActionPanel/HQPanel"]
+layout_mode = 2
+
+[node name="TrainWorkerBtn" type="Button" parent="ActionPanel/HQPanel"]
+layout_mode = 2
+text = "Train Worker"
+
+[node name="TrainProgress" type="ProgressBar" parent="ActionPanel/HQPanel"]
+layout_mode = 2
+
+[node name="QueueLabel" type="Label" parent="ActionPanel/HQPanel"]
+layout_mode = 2
+
+[node name="WorkerPanel" type="VBoxContainer" parent="ActionPanel"]
+visible = false
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 0
+
+[node name="Build" type="Button" parent="ActionPanel/WorkerPanel"]
+layout_mode = 2
+text = "Build (Basic)"
+
+[node name="BuildMenuPanel" type="VBoxContainer" parent="ActionPanel"]
+visible = false
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 0
+
+[node name="House" type="Button" parent="ActionPanel/BuildMenuPanel"]
+layout_mode = 2
+text = "Build House"
+
+[node name="Barracks" type="Button" parent="ActionPanel/BuildMenuPanel"]
+layout_mode = 2
+text = "Build Barrack (not working)"
+
+[node name="Back" type="Button" parent="ActionPanel/BuildMenuPanel"]
+layout_mode = 2
+text = "Back"
+
+[connection signal="pressed" from="ActionPanel/HQPanel/TrainWorkerBtn" to="." method="_on_train_worker_btn_pressed"]
+[connection signal="pressed" from="ActionPanel/WorkerPanel/Build" to="." method="_on_build_btn_pressed"]
+[connection signal="pressed" from="ActionPanel/BuildMenuPanel/House" to="." method="_on_build_house_pressed"]
+[connection signal="pressed" from="ActionPanel/BuildMenuPanel/Back" to="." method="_on_back_btn_pressed"]

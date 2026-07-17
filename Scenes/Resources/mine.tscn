@@ -1,0 +1,20 @@
+[gd_scene load_steps=3 format=3 uid="uid://bc3ktinhj2d8p"]
+
+[ext_resource type="PackedScene" uid="uid://bma0n4d8etgt4" path="res://Assets/Blender Files/Mine.glb" id="1_gxwu6"]
+[ext_resource type="Script" uid="uid://b7l7ijxplma30" path="res://Scripts/resource/ResourceNode.gd" id="2_vmo86"]
+
+[node name="Mine" groups=["resource"] instance=ExtResource("1_gxwu6")]
+script = ExtResource("2_vmo86")
+amount = 10000
+
+[node name="Mine" parent="." index="0" groups=["gold"]]
+
+[node name="OmniLight3D" type="OmniLight3D" parent="." index="1"]
+transform = Transform3D(1, 0, 0, 0, 2.16019, 0, 0, 0, 1, 0.29916, 0.804174, 2.34185)
+light_color = Color(1, 1, 0, 1)
+light_energy = 0.561
+light_size = 0.061
+omni_range = 2.56351
+
+[node name="GatherPoint" type="Marker3D" parent="." index="2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.7428)

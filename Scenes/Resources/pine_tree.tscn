@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3 uid="uid://bl70x2kwu88tw"]
+
+[ext_resource type="PackedScene" uid="uid://8ka60xidi6ef" path="res://Assets/Blender Files/PineTree.glb" id="1_46k2r"]
+[ext_resource type="Script" uid="uid://b7l7ijxplma30" path="res://Scripts/resource/ResourceNode.gd" id="2_g3022"]
+
+[node name="PineTree" groups=["resource"] instance=ExtResource("1_46k2r")]
+script = ExtResource("2_g3022")
+resource_type = "wood"
+amount = 500
+
+[node name="GatherPoint" type="Marker3D" parent="." index="1"]

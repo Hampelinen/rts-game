@@ -1,0 +1,29 @@
+[gd_scene load_steps=5 format=3 uid="uid://cispjulfk13i8"]
+
+[ext_resource type="NavigationMesh" uid="uid://d04i3mkcxyqae" path="res://building_blocker_navmesh.tres" id="1_diydi"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_diydi"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0benb"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_diydi"]
+
+[node name="BuildingBlocker" type="NavigationRegion3D"]
+navigation_mesh = ExtResource("1_diydi")
+enabled = false
+navigation_layers = 3
+
+[node name="RigidBody3D" type="RigidBody3D" parent="."]
+physics_material_override = SubResource("PhysicsMaterial_diydi")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RigidBody3D"]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
+shape = SubResource("BoxShape3D_0benb")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RigidBody3D"]
+transform = Transform3D(4, 0, 0, 0, -1.74846e-07, 4, 0, -4, -1.74846e-07, 0, 0, 0)
+visible = false
+mesh = SubResource("QuadMesh_diydi")
+skeleton = NodePath("../..")
+
+[node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="."]

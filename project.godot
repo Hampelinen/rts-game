@@ -1,0 +1,33 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="RTS 3D"
+run/main_scene="uid://cx8ooxmbewjdr"
+config/features=PackedStringArray("4.4", "Forward Plus")
+config/icon="res://icon.svg"
+
+[autoload]
+
+ResourceManager="*res://Scripts/resource/ResourceManager.gd"
+BuildingData="*res://Scripts/buildings/BuildingData.gd"
+UnitData="*res://Scripts/units/UnitData.gd"
+UnitManager="*res://Scripts/units/UnitManager.gd"
+Unit="*res://Scripts/units/Unit.gd"
+Utils="*res://Scripts/Utils.gd"
+
+[physics]
+
+common/physics_interpolation=true
+
+[rendering]
+
+textures/canvas_textures/default_texture_filter=0

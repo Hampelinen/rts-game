@@ -1,0 +1,12 @@
+[gd_scene load_steps=4 format=3 uid="uid://cqvk8rdt5ih1b"]
+
+[ext_resource type="ArrayMesh" uid="uid://cjsnekmdv2uub" path="res://Assets/Meshes/tree.tres" id="1_insn1"]
+[ext_resource type="Script" uid="uid://dploskoe2dg0d" path="res://Scripts/resource/TreeField.gd" id="2_8tk1y"]
+
+[sub_resource type="MultiMesh" id="MultiMesh_8tk1y"]
+transform_format = 1
+mesh = ExtResource("1_insn1")
+
+[node name="TreeField" type="MultiMeshInstance3D"]
+multimesh = SubResource("MultiMesh_8tk1y")
+script = ExtResource("2_8tk1y")

@@ -1,0 +1,92 @@
+[gd_scene load_steps=9 format=3 uid="uid://5oa0m5lwt5ea"]
+
+[ext_resource type="Script" uid="uid://e4c55kfqdwp" path="res://Scripts/UI/target_point.gd" id="1_kqxvi"]
+[ext_resource type="Shader" uid="uid://nbam0id1eywb" path="res://Scenes/UI/target-point.gdshader" id="1_pi5h7"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kdfte"]
+albedo_color = Color(0, 0.494118, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_kdfte"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_kqxvi"]
+render_priority = 0
+shader = ExtResource("1_pi5h7")
+shader_parameter/color = Color(0, 0, 0, 0)
+shader_parameter/radius = 1.0
+
+[sub_resource type="Animation" id="Animation_kqxvi"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("MeshInstance3D:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(1, 1, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("MeshInstance3D:transparency")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+
+[sub_resource type="Animation" id="Animation_pi5h7"]
+resource_name = "show"
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("MeshInstance3D:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(1, 1, 1), Vector3(2, 2, 2)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("MeshInstance3D:transparency")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_cgyr7"]
+_data = {
+&"RESET": SubResource("Animation_kqxvi"),
+&"show": SubResource("Animation_pi5h7")
+}
+
+[node name="Target-point" type="Node3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+script = ExtResource("1_kqxvi")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_kdfte")
+mesh = SubResource("QuadMesh_kdfte")
+surface_material_override/0 = SubResource("ShaderMaterial_kqxvi")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_cgyr7")
+}
+
+[connection signal="animation_finished" from="AnimationPlayer" to="." method="_on_animation_player_animation_finished"]
