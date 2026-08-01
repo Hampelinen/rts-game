@@ -23,6 +23,16 @@ UnitData="*res://Scripts/units/UnitData.gd"
 UnitManager="*res://Scripts/units/UnitManager.gd"
 Unit="*res://Scripts/units/Unit.gd"
 Utils="*res://Scripts/Utils.gd"
+PlayerManager="*res://Scripts/player/PlayerManager.gd"
+AiController="*res://Scripts/AI/AIController.gd"
+DayNightCycle="*res://Scripts/world/DayNightCycle.gd"
+PathPainter="*res://Scripts/world/PathPainter.gd"
+UpgradeManager="*res://Scripts/core/UpgradeManager.gd"
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
 
 [physics]
 

@@ -1,0 +1,38 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://cirenvoxmqstt"
+path.s3tc="res://.godot/imported/Town_Hall_T_Wood_Beam_04.png-4778957c9c33c9bb9e83f0285211f1e3.s3tc.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+generator_parameters={
+"md5": "37ce50876aea54fb5608a22b60dbff94"
+}
+
+[deps]
+
+source_file="res://Assets/Blender Files/Town_Hall_T_Wood_Beam_04.png"
+dest_files=["res://.godot/imported/Town_Hall_T_Wood_Beam_04.png-4778957c9c33c9bb9e83f0285211f1e3.s3tc.ctex"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=0

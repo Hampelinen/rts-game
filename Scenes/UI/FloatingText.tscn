@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3 uid="uid://chtqcggbi5he3"]
+
+[ext_resource type="Script" uid="uid://dcb78smfpf35u" path="res://Scripts/UI/FloatingText.gd" id="1_qygeh"]
+
+[node name="FloatingText" type="Node3D"]
+script = ExtResource("1_qygeh")
+
+[node name="Label3D" type="Label3D" parent="."]
+font_size = 52
+outline_size = 8

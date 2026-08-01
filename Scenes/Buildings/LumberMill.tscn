@@ -1,0 +1,65 @@
+[gd_scene load_steps=13 format=3 uid="uid://1adjbysa1hv1"]
+
+[ext_resource type="PackedScene" uid="uid://budia5lh510yc" path="res://Assets/Blender Files/Lumber_Mill.glb" id="1_iba5r"]
+[ext_resource type="Script" uid="uid://dtietuba5v26e" path="res://Scripts/buildings/Building.gd" id="1_t2jju"]
+[ext_resource type="PackedScene" uid="uid://bv1eoc47rj3s2" path="res://Assets/Blender Files/Lumber_Mill_33.glb" id="1_wu27x"]
+[ext_resource type="PackedScene" uid="uid://bprt0o74sbt38" path="res://Assets/Blender Files/Lumber_Mill_66.glb" id="2_u8tjb"]
+[ext_resource type="PackedScene" uid="uid://bmbsw2yxue5wb" path="res://Assets/Blender Files/Lantern_Holder.glb" id="4_d3lcb"]
+[ext_resource type="Texture2D" uid="uid://cmr5e34t4kd7y" path="res://Assets/Sprites/building_selected.png" id="4_u8tjb"]
+[ext_resource type="Texture2D" uid="uid://b0egpahnxul3l" path="res://Assets/Textures/Gravel_2.png" id="5_h4npf"]
+[ext_resource type="Script" uid="uid://c5ka2cnt1uu8f" path="res://Scripts/buildings/LanternSway.gd" id="5_t2jju"]
+[ext_resource type="PackedScene" uid="uid://bwimbaxmg7tav" path="res://Assets/Blender Files/Lantern.glb" id="6_3oo83"]
+[ext_resource type="PackedScene" uid="uid://1tyb7ixe82q6" path="res://Assets/Blender Files/Saw_Blade.glb" id="8_3oo83"]
+[ext_resource type="Script" uid="uid://cxtyxcxlnuf70" path="res://Scripts/buildings/SawBladeSpin.gd" id="9_qk45p"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_h4npf"]
+
+[node name="LumberMill" type="StaticBody3D" groups=["buildings", "dropoff"]]
+script = ExtResource("1_t2jju")
+building_type = "LumberMill"
+accepted_dropoff_types = Array[String](["wood"])
+
+[node name="Stage_33" parent="." instance=ExtResource("1_wu27x")]
+
+[node name="Stage_66" parent="." instance=ExtResource("2_u8tjb")]
+
+[node name="Stage_100" parent="." instance=ExtResource("1_iba5r")]
+
+[node name="Lantern_Holder" parent="Stage_100" instance=ExtResource("4_d3lcb")]
+transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.3, 0.940538, 0.56732, 1.90847)
+
+[node name="LanternPivot" type="Node3D" parent="Stage_100/Lantern_Holder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.06591, 0.970595)
+script = ExtResource("5_t2jju")
+
+[node name="Lantern" parent="Stage_100/Lantern_Holder/LanternPivot" instance=ExtResource("6_3oo83")]
+transform = Transform3D(0.666667, 0, 0, 0, 0.666667, 0, 0, 0, 0.666667, 0.00322986, -1.27638, 0.00333405)
+
+[node name="LanternLight" type="OmniLight3D" parent="Stage_100/Lantern_Holder/LanternPivot/Lantern"]
+transform = Transform3D(5, 0, 0, 0, 5, 0, 0, 0, 5, 0.0447125, 0.945322, -0.00479031)
+light_color = Color(1, 0.701961, 0.278431, 1)
+light_energy = 0.5
+
+[node name="SawBlade" parent="Stage_100" instance=ExtResource("8_3oo83")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0.523492, 1.5675)
+script = ExtResource("9_qk45p")
+
+[node name="Selected" type="Sprite3D" parent="."]
+transform = Transform3D(7, 0, 0, 0, -3.0598e-07, 7, 0, -7, -3.0598e-07, 0, 0.0135233, 0)
+visible = false
+texture = ExtResource("4_u8tjb")
+
+[node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="."]
+visible = false
+radius = 1.75
+
+[node name="DropoffPoint" type="Marker3D" parent="."]
+
+[node name="Decal" type="Decal" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00180948, -0.420936, 0.00208139)
+size = Vector3(5, 1, 5)
+texture_albedo = ExtResource("5_h4npf")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." groups=["buildings", "dropoff"]]
+transform = Transform3D(4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 2, 0)
+shape = SubResource("BoxShape3D_h4npf")

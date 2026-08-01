@@ -1,0 +1,29 @@
+[gd_scene load_steps=5 format=3 uid="uid://d0k55fjp08s7h"]
+
+[ext_resource type="Script" uid="uid://b4kqg8ggnsgbo" path="res://Scripts/units/Unit.gd" id="1_40ke8"]
+[ext_resource type="PackedScene" uid="uid://ridahjmfihvh" path="res://Assets/Blender Files/Minuteman.glb" id="2_0242m"]
+[ext_resource type="Texture2D" uid="uid://cmr5e34t4kd7y" path="res://Assets/Sprites/building_selected.png" id="3_4g24h"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_40ke8"]
+
+[node name="Minuteman" type="CharacterBody3D" groups=["units"]]
+script = ExtResource("1_40ke8")
+
+[node name="Minuteman" parent="." instance=ExtResource("2_0242m")]
+transform = Transform3D(-0.5, 0, 7.54979e-08, 0, 0.5, 0, -7.54979e-08, 0, -0.5, 0, 0, -0.0692134)
+
+[node name="RayCast3D" type="RayCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.34634, 0)
+
+[node name="Selected" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 0, 0)
+visible = false
+texture = ExtResource("3_4g24h")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+
+[node name="AudioStreamPlayer3D" type="AudioStreamPlayer3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.3, 0, 0, 0, 0.5, 0, 0, 0, 0.3, 0, 0.493273, 0)
+shape = SubResource("CapsuleShape3D_40ke8")

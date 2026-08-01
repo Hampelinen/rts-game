@@ -1,12 +1,15 @@
-[gd_scene load_steps=14 format=3 uid="uid://chjgi1yh3565o"]
+[gd_scene load_steps=18 format=3 uid="uid://chjgi1yh3565o"]
 
 [ext_resource type="Script" uid="uid://doq34qvmal73g" path="res://Scripts/UI/RTSCameraRig.gd" id="1_21xkr"]
 [ext_resource type="Script" uid="uid://enx1iaxu5f26" path="res://Scripts/game_manager.gd" id="1_jjgbg"]
 [ext_resource type="PackedScene" uid="uid://d4hr46s175mpw" path="res://Scenes/UI/HUD.tscn" id="3_6bp64"]
+[ext_resource type="Shader" uid="uid://dbwxyjdipqmxk" path="res://Assets/Shaders/ground.gdshader" id="4_ynf5e"]
 [ext_resource type="PackedScene" uid="uid://8ka60xidi6ef" path="res://Assets/Blender Files/PineTree.glb" id="5_21xkr"]
 [ext_resource type="PackedScene" uid="uid://bl70x2kwu88tw" path="res://Scenes/Resources/pine_tree.tscn" id="5_344ge"]
 [ext_resource type="PackedScene" uid="uid://bc3ktinhj2d8p" path="res://Scenes/Resources/mine.tscn" id="5_kry3j"]
+[ext_resource type="Texture2D" uid="uid://3d58dpxyju0n" path="res://Assets/Textures/gravel_seamless.png" id="6_6iyac"]
 [ext_resource type="Script" uid="uid://b7l7ijxplma30" path="res://Scripts/resource/ResourceNode.gd" id="7_6bp64"]
+[ext_resource type="AudioStream" uid="uid://cdpauafvy7600" path="res://Assets/Sound/Main_menu.mp3" id="8_344ge"]
 
 [sub_resource type="Environment" id="Environment_jjgbg"]
 background_mode = 2
@@ -22,31 +25,45 @@ agent_radius = 0.3
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_jjgbg"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7u77a"]
-albedo_color = Color(0, 0.239216, 0, 1)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ynf5e"]
+render_priority = 0
+shader = ExtResource("4_ynf5e")
+shader_parameter/base_color = Color(0.2, 0.5, 0.15, 1)
+shader_parameter/gravel_texture = ExtResource("6_6iyac")
+shader_parameter/map_half_size = 60.0
+shader_parameter/gravel_uv_scale = 8.0
 
 [sub_resource type="BoxMesh" id="BoxMesh_7u77a"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hptm8"]
 
 [node name="Main" type="Node3D"]
 
 [node name="RTSCameraRig" type="Node3D" parent="."]
 script = ExtResource("1_21xkr")
+zoom_min = 5.0
+world_bounds = Rect2(-25, -5, 50, 50)
+pitch_min = -18.0
+pitch_max = -60.0
 
 [node name="Elevation" type="Node3D" parent="RTSCameraRig"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 20, 0)
 
 [node name="Camera3D" type="Camera3D" parent="RTSCameraRig/Elevation"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -20)
+fov = 30.0
 
 [node name="GameManager" type="Node3D" parent="."]
 script = ExtResource("1_jjgbg")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." groups=["sky_environment"]]
 environment = SubResource("Environment_jjgbg")
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." groups=["sun"]]
 transform = Transform3D(1, 0, 0, 0, 0.505627, 0.862752, 0, -0.862752, 0.505627, 0, 30, 0)
+light_color = Color(1, 0.956863, 0.878431, 1)
 shadow_enabled = true
+shadow_opacity = 0.6
+shadow_blur = 7.0
 
 [node name="HUD" parent="." instance=ExtResource("3_6bp64")]
 
@@ -63,8 +80,9 @@ shape = SubResource("BoxShape3D_jjgbg")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/Ground"]
 transform = Transform3D(60, 0, 0, 0, 2, 0, 0, 0, 60, 0, -1, 0)
-material_override = SubResource("StandardMaterial3D_7u77a")
+material_override = SubResource("ShaderMaterial_ynf5e")
 mesh = SubResource("BoxMesh_7u77a")
+surface_material_override/0 = SubResource("ShaderMaterial_hptm8")
 
 [node name="PineTree8" parent="NavigationRegion3D" instance=ExtResource("5_344ge")]
 transform = Transform3D(0.762973, 0, -0.64643, 0, 1, 0, 0.64643, 0, 0.762973, -2.54211, 0, -1.09822)
@@ -695,3 +713,8 @@ transform = Transform3D(0.803338, 0, 0.595524, 0, 1, 0, -0.595524, 0, 0.803338, 
 
 [node name="PineTree199" parent="NavigationRegion3D" instance=ExtResource("5_344ge")]
 transform = Transform3D(-0.49467, 0, 0.869081, 0, 1, 0, -0.869081, 0, -0.49467, 7.31356, 0, -1.61394)
+
+[node name="MusicPlayer" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("8_344ge")
+volume_db = -15.0
+parameters/looping = true

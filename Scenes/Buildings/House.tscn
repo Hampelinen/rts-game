@@ -1,25 +1,60 @@
-[gd_scene load_steps=6 format=3 uid="uid://ci5h5t28btxv2"]
+[gd_scene load_steps=11 format=3 uid="uid://dcuaxtk83eqq6"]
 
-[ext_resource type="PackedScene" uid="uid://clia6w0ns33mh" path="res://Assets/Blender Files/House.glb" id="1_bp2qu"]
+[ext_resource type="PackedScene" uid="uid://2bf0ekdaalfj" path="res://Assets/Blender Files/House_33.glb" id="2_co7i0"]
 [ext_resource type="Script" uid="uid://dtietuba5v26e" path="res://Scripts/buildings/Building.gd" id="2_k6ark"]
-[ext_resource type="PackedScene" uid="uid://2bf0ekdaalfj" path="res://Assets/Blender Files/House_33.glb" id="3_co7i0"]
-[ext_resource type="PackedScene" uid="uid://b03vmgqjm1jut" path="res://Assets/Blender Files/House_66.glb" id="4_oj44b"]
-[ext_resource type="PackedScene" uid="uid://c5h2lcaqvpdea" path="res://Assets/Blender Files/House_100.glb" id="5_l723b"]
+[ext_resource type="Texture2D" uid="uid://cmr5e34t4kd7y" path="res://Assets/Sprites/building_selected.png" id="3_frcat"]
+[ext_resource type="PackedScene" uid="uid://b03vmgqjm1jut" path="res://Assets/Blender Files/House_66.glb" id="3_oj44b"]
+[ext_resource type="Texture2D" uid="uid://b0egpahnxul3l" path="res://Assets/Textures/Gravel_2.png" id="4_q5uik"]
+[ext_resource type="PackedScene" uid="uid://bmbsw2yxue5wb" path="res://Assets/Blender Files/Lantern_Holder.glb" id="5_l723b"]
+[ext_resource type="PackedScene" uid="uid://clia6w0ns33mh" path="res://Assets/Blender Files/House.glb" id="5_oj44b"]
+[ext_resource type="PackedScene" uid="uid://bwimbaxmg7tav" path="res://Assets/Blender Files/Lantern.glb" id="6_esjuf"]
+[ext_resource type="Script" uid="uid://c5ka2cnt1uu8f" path="res://Scripts/buildings/LanternSway.gd" id="7_esjuf"]
 
-[node name="House2" instance=ExtResource("1_bp2qu")]
-transform = Transform3D(0.75, 0, 0, 0, 0.75, 0, 0, 0, 0.75, 0, 0, 0)
+[sub_resource type="BoxShape3D" id="BoxShape3D_co7i0"]
+
+[node name="House" type="StaticBody3D" groups=["buildings"]]
 script = ExtResource("2_k6ark")
 building_type = "House"
 
-[node name="Stage_33" parent="." index="0" instance=ExtResource("3_co7i0")]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+
+[node name="Stage_33" parent="." instance=ExtResource("2_co7i0")]
 visible = false
 
-[node name="Stage_66" parent="." index="1" instance=ExtResource("4_oj44b")]
+[node name="Stage_66" parent="." instance=ExtResource("3_oj44b")]
 visible = false
 
-[node name="Stage_100" parent="." index="2" instance=ExtResource("5_l723b")]
-visible = false
+[node name="Stage_100" parent="." instance=ExtResource("5_oj44b")]
 
-[node name="House" parent="." index="3"]
-transform = Transform3D(0, 0.866025, 0.05, -0.1, 0, 0, 0, -0.5, 0.0866026, -0.969847, 1.95207, 0.95417)
+[node name="Lantern_Holder" parent="Stage_100" instance=ExtResource("5_l723b")]
+transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.3, -0.0521308, 0.726143, 1.07258)
+
+[node name="LanternPivot" type="Node3D" parent="Stage_100/Lantern_Holder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0955, 0.962154)
+script = ExtResource("7_esjuf")
+
+[node name="Lantern" parent="Stage_100/Lantern_Holder/LanternPivot" instance=ExtResource("6_esjuf")]
+transform = Transform3D(0.666667, 0, 0, 0, 0.666667, 0, 0, 0, 0.666667, -0.00248827, -1.28564, 0.012167)
+
+[node name="LanternLight" type="OmniLight3D" parent="Stage_100/Lantern_Holder/LanternPivot/Lantern"]
+transform = Transform3D(5, 0, 0, 0, 5, 0, 0, 0, 5, 0.0623816, 0.937986, -0.0183673)
+light_color = Color(1, 0.701961, 0.278431, 1)
+light_energy = 0.5
+
+[node name="Selected" type="Sprite3D" parent="."]
+transform = Transform3D(4, 0, 0, 0, -1.74846e-07, 4, 0, -4, -1.74846e-07, 0, 0, 0)
 visible = false
+texture = ExtResource("3_frcat")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." groups=["buildings"]]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0.000221491, 0.948486, -0.00423336)
+shape = SubResource("BoxShape3D_co7i0")
+
+[node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="."]
+visible = false
+radius = 1.75
+
+[node name="Decal" type="Decal" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00180948, -0.420936, 0.00208139)
+size = Vector3(3, 1, 3)
+texture_albedo = ExtResource("4_q5uik")

@@ -1,17 +1,23 @@
-[gd_scene load_steps=7 format=3 uid="uid://baukpusne04au"]
+[gd_scene load_steps=12 format=3 uid="uid://baukpusne04au"]
 
 [ext_resource type="Texture2D" uid="uid://cmr5e34t4kd7y" path="res://Assets/Sprites/building_selected.png" id="1_8fl8c"]
-[ext_resource type="Script" uid="uid://bqm6m5yd0cf17" path="res://Scripts/buildings/hq.gd" id="1_mlm1i"]
+[ext_resource type="Script" uid="uid://dtietuba5v26e" path="res://Scripts/buildings/Building.gd" id="1_stk26"]
 [ext_resource type="PackedScene" uid="uid://dtm820c5u001m" path="res://Assets/Blender Files/TownHall.glb" id="3_stk26"]
+[ext_resource type="PackedScene" uid="uid://cs7n3uhqj3300" path="res://Assets/Blender Files/Town_Hall.glb" id="4_6dqju"]
+[ext_resource type="Texture2D" uid="uid://b0egpahnxul3l" path="res://Assets/Textures/Gravel_2.png" id="4_stk26"]
+[ext_resource type="PackedScene" uid="uid://bmbsw2yxue5wb" path="res://Assets/Blender Files/Lantern_Holder.glb" id="5_64stt"]
+[ext_resource type="PackedScene" uid="uid://bwimbaxmg7tav" path="res://Assets/Blender Files/Lantern.glb" id="6_dh30v"]
+[ext_resource type="Script" uid="uid://c5ka2cnt1uu8f" path="res://Scripts/buildings/LanternSway.gd" id="7_dh30v"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_t5t5a"]
 
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_stk26"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_6dqju"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_kjb2r"]
 
 [node name="HQ" type="StaticBody3D" groups=["buildings", "dropoff"]]
-script = ExtResource("1_mlm1i")
+script = ExtResource("1_stk26")
+building_type = "HQ"
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
@@ -19,16 +25,38 @@ visible = false
 mesh = SubResource("BoxMesh_t5t5a")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." groups=["buildings", "dropoff"]]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 1, 0)
-shape = SubResource("CylinderShape3D_stk26")
+transform = Transform3D(4, 0, 0, 0, 2, 0, 0, 0, 4, 0, 1, 0)
+shape = SubResource("BoxShape3D_6dqju")
 
 [node name="Selected" type="Sprite3D" parent="."]
 transform = Transform3D(4, 0, 0, 0, -1.74846e-07, 4, 0, -4, -1.74846e-07, 0, 0, 0)
 visible = false
 texture = ExtResource("1_8fl8c")
 
-[node name="TownHall" parent="." instance=ExtResource("3_stk26")]
+[node name="Stage_33" parent="." instance=ExtResource("3_stk26")]
 transform = Transform3D(-1.73205, 0, -1, 0, 2, 0, 1, 0, -1.73205, 0, 0, 0)
+visible = false
+
+[node name="Stage_66" parent="." instance=ExtResource("3_stk26")]
+transform = Transform3D(-1.73205, 0, -1, 0, 2, 0, 1, 0, -1.73205, 0, 0, 0)
+visible = false
+
+[node name="Stage_100" parent="." instance=ExtResource("4_6dqju")]
+
+[node name="Lantern_Holder" parent="Stage_100" instance=ExtResource("5_64stt")]
+transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.3, 0.597142, 0.684245, 2.09829)
+
+[node name="LanternPivot" type="Node3D" parent="Stage_100/Lantern_Holder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.11018, 0.968072)
+script = ExtResource("7_dh30v")
+
+[node name="Lantern" parent="Stage_100/Lantern_Holder/LanternPivot" instance=ExtResource("6_dh30v")]
+transform = Transform3D(0.666667, 0, 0, 0, 0.666667, 0, 0, 0, 0.666667, 0.00322986, -1.30569, 0.00364017)
+
+[node name="LanternLight" type="OmniLight3D" parent="Stage_100/Lantern_Holder/LanternPivot/Lantern"]
+transform = Transform3D(5, 0, 0, 0, 5, 0, 0, 0, 5, 0.0447125, 0.945321, -0.00479031)
+light_color = Color(1, 0.701961, 0.278431, 1)
+light_energy = 0.5
 
 [node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="."]
 transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, 0, 0, 0)
@@ -41,3 +69,8 @@ transform = Transform3D(4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0)
 shape = SubResource("CylinderShape3D_kjb2r")
 
 [node name="DropoffPoint" type="Marker3D" parent="."]
+
+[node name="Decal" type="Decal" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00180948, -0.420936, 0.00208139)
+size = Vector3(5, 1, 5)
+texture_albedo = ExtResource("4_stk26")

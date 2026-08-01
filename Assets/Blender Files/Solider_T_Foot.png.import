@@ -1,0 +1,38 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://dsycdute4soy0"
+path.s3tc="res://.godot/imported/Solider_T_Foot.png-8de6fbc5e838ec80fbd12c1b3e43623d.s3tc.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+generator_parameters={
+"md5": "944b5d88392b978d5ac34cdc83882bf2"
+}
+
+[deps]
+
+source_file="res://Assets/Blender Files/Solider_T_Foot.png"
+dest_files=["res://.godot/imported/Solider_T_Foot.png-8de6fbc5e838ec80fbd12c1b3e43623d.s3tc.ctex"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=0

@@ -6,6 +6,6 @@
 [node name="PineTree" groups=["resource"] instance=ExtResource("1_46k2r")]
 script = ExtResource("2_g3022")
 resource_type = "wood"
-amount = 500
+amount = 300
 
 [node name="GatherPoint" type="Marker3D" parent="." index="1"]

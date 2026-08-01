@@ -8,7 +8,7 @@ extends Node3D
 @export var zoom_speed: float = 5.0
 @export var zoom_min: float = 15.0
 @export var zoom_max: float = 40.0
-@export var world_bounds: Rect2 = Rect2(-100, -100, 200, 200)
+@export var world_bounds: Rect2 = Rect2(-25, -15, 50, 50)
 @export var edge_scroll: bool = true
 @export var edge_margin_px: int = 12
 @export var edge_speed: float = 15.0

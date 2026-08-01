@@ -1,0 +1,30 @@
+[gd_scene load_steps=5 format=3 uid="uid://bdaewj48c4dvm"]
+
+[ext_resource type="Script" uid="uid://b4kqg8ggnsgbo" path="res://Scripts/units/Unit.gd" id="1_wvkf0"]
+[ext_resource type="Texture2D" uid="uid://cmr5e34t4kd7y" path="res://Assets/Sprites/building_selected.png" id="3_83gt1"]
+[ext_resource type="PackedScene" uid="uid://nslgyoejc741" path="res://Assets/Blender Files/Footman.glb" id="3_hikj4"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_hikj4"]
+
+[node name="Footman" type="CharacterBody3D" groups=["units"]]
+script = ExtResource("1_wvkf0")
+team_color = Color(0.901961, 0.223529, 0.27451, 1)
+
+[node name="Footman" parent="." instance=ExtResource("3_hikj4")]
+transform = Transform3D(-0.27, 0, -2.36041e-08, 0, 0.27, 0, 2.36041e-08, 0, -0.27, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.3, 0, 0, 0, 0.5, 0, 0, 0, 0.3, 0, 0.492161, 0)
+shape = SubResource("CapsuleShape3D_hikj4")
+
+[node name="RayCast3D" type="RayCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.34634, 0)
+
+[node name="Selected" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 0, 0)
+visible = false
+texture = ExtResource("3_83gt1")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+
+[node name="AudioStreamPlayer3D" type="AudioStreamPlayer3D" parent="."]

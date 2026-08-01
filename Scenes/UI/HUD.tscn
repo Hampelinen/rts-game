@@ -35,24 +35,23 @@ offset_right = 310.0
 offset_bottom = 2.0
 grow_vertical = 0
 
-[node name="HQPanel" type="VBoxContainer" parent="ActionPanel"]
+[node name="ProductionPanel" type="VBoxContainer" parent="ActionPanel"]
 visible = false
 layout_mode = 0
 offset_right = 40.0
 offset_bottom = 40.0
 mouse_filter = 0
 
-[node name="HQ" type="Label" parent="ActionPanel/HQPanel"]
+[node name="HQ" type="Label" parent="ActionPanel/ProductionPanel"]
 layout_mode = 2
 
-[node name="TrainWorkerBtn" type="Button" parent="ActionPanel/HQPanel"]
-layout_mode = 2
-text = "Train Worker"
-
-[node name="TrainProgress" type="ProgressBar" parent="ActionPanel/HQPanel"]
+[node name="ButtonsContainer" type="VBoxContainer" parent="ActionPanel/ProductionPanel"]
 layout_mode = 2
 
-[node name="QueueLabel" type="Label" parent="ActionPanel/HQPanel"]
+[node name="TrainProgress" type="ProgressBar" parent="ActionPanel/ProductionPanel"]
+layout_mode = 2
+
+[node name="QueueLabel" type="Label" parent="ActionPanel/ProductionPanel"]
 layout_mode = 2
 
 [node name="WorkerPanel" type="VBoxContainer" parent="ActionPanel"]
@@ -73,19 +72,12 @@ offset_right = 40.0
 offset_bottom = 40.0
 mouse_filter = 0
 
-[node name="House" type="Button" parent="ActionPanel/BuildMenuPanel"]
+[node name="ButtonsContainer" type="VBoxContainer" parent="ActionPanel/BuildMenuPanel"]
 layout_mode = 2
-text = "Build House"
-
-[node name="Barracks" type="Button" parent="ActionPanel/BuildMenuPanel"]
-layout_mode = 2
-text = "Build Barrack (not working)"
 
 [node name="Back" type="Button" parent="ActionPanel/BuildMenuPanel"]
 layout_mode = 2
 text = "Back"
 
-[connection signal="pressed" from="ActionPanel/HQPanel/TrainWorkerBtn" to="." method="_on_train_worker_btn_pressed"]
 [connection signal="pressed" from="ActionPanel/WorkerPanel/Build" to="." method="_on_build_btn_pressed"]
-[connection signal="pressed" from="ActionPanel/BuildMenuPanel/House" to="." method="_on_build_house_pressed"]
 [connection signal="pressed" from="ActionPanel/BuildMenuPanel/Back" to="." method="_on_back_btn_pressed"]
