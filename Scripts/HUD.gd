@@ -3,6 +3,7 @@ extends CanvasLayer
 
 enum ActionPanel { NONE, PRODUCTION, WORKER, BUILD_MENU }
 var current_panel: ActionPanel = ActionPanel.NONE
+const RESERVED_HOTKEYS: Array[String] = ["W", "A", "S", "D"]
 
 # --- Nod-referenser ---
 @onready var gold_label:       Label       = $ResourceBar/GoldLabel
@@ -11,21 +12,29 @@ var current_panel: ActionPanel = ActionPanel.NONE
 @onready var population_label: Label       = $ResourceBar/PopulationLabel
 
 @onready var production_panel:   VBoxContainer = $ActionPanel/ProductionPanel
-@onready var production_buttons: VBoxContainer = $ActionPanel/ProductionPanel/ButtonsContainer
+@onready var production_buttons: GridContainer = $ActionPanel/ProductionPanel/ButtonsContainer
 @onready var train_progress:     ProgressBar   = $ActionPanel/ProductionPanel/TrainProgress
 @onready var queue_label:        Label         = $ActionPanel/ProductionPanel/QueueLabel
 
 @onready var worker_panel:     VBoxContainer = $ActionPanel/WorkerPanel
 @onready var build_menu_panel: VBoxContainer = $ActionPanel/BuildMenuPanel
-@onready var build_buttons: VBoxContainer = $ActionPanel/BuildMenuPanel/ButtonsContainer
+@onready var build_buttons: 	GridContainer = $ActionPanel/BuildMenuPanel/ButtonsContainer
 
 var selected_production_building: Node = null
 
 func _ready() -> void:
 	update_resource_labels()
 	show_panel(ActionPanel.NONE)
+	var build_btn: HotkeyButton = $ActionPanel/WorkerPanel/Build  # justera sökvägen om din nod heter/ligger annorlunda
+	if build_btn:
+		build_btn.setup_tooltip("Build", "B")
 
 func _process(_delta: float) -> void:
+	if not is_instance_valid(selected_production_building):
+		selected_production_building = null
+		if current_panel == ActionPanel.PRODUCTION:
+			show_panel(ActionPanel.NONE)
+		return
 	if current_panel == ActionPanel.PRODUCTION and selected_production_building:
 		if UpgradeManager.is_upgrading(selected_production_building):
 			train_progress.value = UpgradeManager.get_upgrade_progress(selected_production_building) * 100.0
@@ -70,19 +79,39 @@ func on_building_selected(building: Node) -> void:
 func _build_production_buttons(unit_types: Array, upgrades: Dictionary) -> void:
 	for child in production_buttons.get_children():
 		child.queue_free()
+	var taken_hotkeys: Array = []
+
 	for unit_type in unit_types:
-		var btn := Button.new()
-		btn.text = "Train %s" % unit_type
+		var display_name: String = UnitData.get_display_name(unit_type)
+		var hotkey: String = _pick_hotkey(display_name, taken_hotkeys)
+		if hotkey != "":
+			taken_hotkeys.append(hotkey)
+		var btn := HotkeyButton.new()
+		btn.custom_minimum_size = Vector2(48, 48)
+		btn.icon = _get_icon(unit_type)
+		btn.expand_icon = true
+		btn.text = "" if btn.icon else display_name
 		btn.set_meta("action", "train")
 		btn.set_meta("unit_type", unit_type)
+		btn.set_meta("hotkey", hotkey)
 		btn.pressed.connect(_on_train_unit_pressed.bind(unit_type))
 		production_buttons.add_child(btn)
+
 	for upgrade_key in upgrades.keys():
-		var btn := Button.new()
+		var resource_label: String = upgrade_key.replace("_capacity", "").capitalize()
+		var hotkey: String = _pick_hotkey(resource_label, taken_hotkeys)
+		if hotkey != "":
+			taken_hotkeys.append(hotkey)
+		var btn := HotkeyButton.new()
+		btn.custom_minimum_size = Vector2(48, 48)
+		btn.icon = _get_icon("upgrade_%s" % resource_label.to_lower())
+		btn.expand_icon = true
 		btn.set_meta("action", "upgrade")
 		btn.set_meta("upgrade_key", upgrade_key)
+		btn.set_meta("hotkey", hotkey)
 		btn.pressed.connect(_on_upgrade_pressed.bind(upgrade_key))
 		production_buttons.add_child(btn)
+
 	_refresh_button_states()
 
 func _on_upgrade_pressed(upgrade_key: String) -> void:
@@ -135,39 +164,45 @@ func _refresh_button_states() -> void:
 		var action: String = btn.get_meta("action", "")
 		if action == "train":
 			var unit_type: String = btn.get_meta("unit_type")
+			var display_name: String = UnitData.get_display_name(unit_type)
+			var hotkey: String = btn.get_meta("hotkey", "")
 			var requirement: String = UnitData.get_requirement(unit_type)
 			var cost_text: String = _format_cost(UnitData.units[unit_type].get("Cost", {}))
 			if requirement != "" and not _player_has_building(requirement):
 				btn.disabled = true
-				btn.tooltip_text = "Requires: %s\n%s" % [BuildingData.get_display_name(requirement), cost_text]
+				btn.setup_tooltip(display_name, hotkey, ["Requires: %s" % BuildingData.get_display_name(requirement), cost_text])
 			else:
 				btn.disabled = not UnitManager.can_afford(0, unit_type) or not UnitManager.has_population_room(0, unit_type)
-				btn.tooltip_text = cost_text
+				btn.setup_tooltip(display_name, hotkey, [cost_text])
 		elif action == "upgrade":
+			if not is_instance_valid(selected_production_building):
+				continue
 			var upgrade_key: String = btn.get_meta("upgrade_key")
-			var building_type: String = selected_production_building.building_type if selected_production_building else ""
+			var hotkey: String = btn.get_meta("hotkey", "")
+			var building_type: String = selected_production_building.building_type
+			var resource_label: String = upgrade_key.replace("_capacity", "").capitalize()
 			if UpgradeManager.is_upgrading(selected_production_building):
-				btn.text = "Upgrading..."
 				btn.disabled = true
+				btn.setup_tooltip("Upgrade %s" % resource_label, hotkey, ["Upgrading..."])
 			elif UpgradeManager.is_maxed(0, building_type, upgrade_key):
-				btn.text = "%s: Max level" % upgrade_key.replace("_capacity", "").capitalize()
 				btn.disabled = true
+				btn.setup_tooltip("Upgrade %s" % resource_label, hotkey, ["Max level"])
 			else:
 				var level: int = UpgradeManager.get_level(0, upgrade_key)
 				var tiers: Array = BuildingData.get_upgrades(building_type).get(upgrade_key, [])
 				var amount: int = int(tiers[level].get("amount", 0))
-				btn.text = "Upgrade %s (+%d)" % [upgrade_key.replace("_capacity", "").capitalize(), amount]
 				btn.disabled = not UpgradeManager.can_afford_next(0, building_type, upgrade_key)
-				btn.tooltip_text = _format_cost(tiers[level].get("cost", {}))
+				btn.setup_tooltip("Upgrade %s" % resource_label, hotkey, ["+%d capacity" % amount, _format_cost(tiers[level].get("cost", {}))])
 
 	if build_buttons:
 		for btn in build_buttons.get_children():
-			if btn is Button and btn.has_meta("building_type"):
+			if btn is HotkeyButton and btn.has_meta("building_type"):
 				var building_type: String = btn.get_meta("building_type")
+				var hotkey: String = btn.get_meta("hotkey", "")
 				var data: Dictionary = BuildingData.get_data(building_type)
 				var b_cost: Dictionary = {"gold": data.get("gold", 0), "wood": data.get("wood", 0), "stone": data.get("stone", 0)}
 				btn.disabled = not BuildingData.can_afford(0, building_type)
-				btn.tooltip_text = _format_cost(b_cost)
+				btn.setup_tooltip(BuildingData.get_display_name(building_type), hotkey, [_format_cost(b_cost)])
 
 func _on_build_btn_pressed() -> void:
 	_build_build_menu_buttons()
@@ -175,13 +210,29 @@ func _on_build_btn_pressed() -> void:
 
 func _build_build_menu_buttons() -> void:
 	for child in build_buttons.get_children():
-		child.queue_free()
+		if child.name != "BackButton":
+			child.queue_free()
+	var taken_hotkeys: Array = []
 	for building_type in BuildingData.get_buildable_types():
-		var btn := Button.new()
-		btn.text = "Build %s" % BuildingData.get_display_name(building_type)
+		var display_name: String = BuildingData.get_display_name(building_type)
+		var hotkey: String = _pick_hotkey(display_name, taken_hotkeys)
+		if hotkey != "":
+			taken_hotkeys.append(hotkey)
+		var btn := HotkeyButton.new()
+		btn.custom_minimum_size = Vector2(48, 48)
+		btn.icon = _get_icon(building_type)
+		btn.expand_icon = true
+		btn.text = "" if btn.icon else display_name
+		btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		btn.set_meta("building_type", building_type)
+		btn.set_meta("hotkey", hotkey)
 		btn.pressed.connect(_on_build_type_pressed.bind(building_type))
 		build_buttons.add_child(btn)
+
+	var back_btn: Node = build_buttons.get_node_or_null("BackButton")
+	if back_btn:
+		build_buttons.move_child(back_btn, build_buttons.get_child_count() - 1)
 	_refresh_button_states()
 
 func _on_build_type_pressed(building_type: String) -> void:
@@ -191,6 +242,20 @@ func _on_build_type_pressed(building_type: String) -> void:
 
 func _on_back_btn_pressed() -> void:
 	show_panel(ActionPanel.WORKER)
+
+func _get_icon(icon_name: String) -> Texture2D:
+	var path: String = "res://Assets/Icons/%s.png" % icon_name
+	if ResourceLoader.exists(path):
+		return load(path)
+	return null
+
+func _pick_hotkey(text: String, taken: Array) -> String:
+	for i in range(text.length()):
+		var c: String = text[i].to_upper()
+		if c == " " or c in RESERVED_HOTKEYS or c in taken:
+			continue
+		return c
+	return ""  # inget ledigt – knappen fungerar fortfarande, bara utan tangentbords-genväg
 
 func show_match_result(i_won: bool) -> void:
 	var label := Label.new()
@@ -211,3 +276,37 @@ func _format_cost(cost: Dictionary) -> String:
 		if int(cost[res]) > 0:
 			parts.append("%s: %d" % [res.capitalize(), int(cost[res])])
 	return ", ".join(parts)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventKey) or not event.pressed or event.echo:
+		return
+
+	if current_panel == ActionPanel.WORKER and event.keycode == KEY_B:
+		_on_build_btn_pressed()
+		get_viewport().set_input_as_handled()
+		return
+	
+	if current_panel == ActionPanel.PRODUCTION:
+		var key_char: String = char(event.unicode).to_upper()
+		for btn in production_buttons.get_children():
+			if not (btn is HotkeyButton) or btn.get_meta("hotkey", "") != key_char or btn.disabled:
+				continue
+			var action: String = btn.get_meta("action", "")
+			if action == "train":
+				_on_train_unit_pressed(btn.get_meta("unit_type"))
+			elif action == "upgrade":
+				_on_upgrade_pressed(btn.get_meta("upgrade_key"))
+			get_viewport().set_input_as_handled()
+			return
+
+	if current_panel == ActionPanel.BUILD_MENU:
+		if event.keycode == KEY_ESCAPE:
+			_on_back_btn_pressed()
+			get_viewport().set_input_as_handled()
+			return
+		var key_char: String = char(event.unicode).to_upper()
+		for btn in build_buttons.get_children():
+			if btn is HotkeyButton and btn.get_meta("hotkey", "") == key_char:
+				_on_build_type_pressed(btn.get_meta("building_type"))
+				get_viewport().set_input_as_handled()
+				return

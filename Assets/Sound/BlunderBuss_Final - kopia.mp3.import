@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://cblps65kkjhjb"
+path="res://.godot/imported/BlunderBuss_Final - kopia.mp3-1befdf21cef53b34160cbe0304276d26.mp3str"
+
+[deps]
+
+source_file="res://Assets/Sound/BlunderBuss_Final - kopia.mp3"
+dest_files=["res://.godot/imported/BlunderBuss_Final - kopia.mp3-1befdf21cef53b34160cbe0304276d26.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

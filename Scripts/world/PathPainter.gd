@@ -1,6 +1,7 @@
 extends Node
 
-const MAP_HALF_SIZE: float = 60.0
+var MAP_HALF_SIZE: float = 60.0
+var _map_size_synced: bool = false
 const TEXTURE_SIZE: int = 512
 const STAMP_PIXEL_SIZE: int = 12
 const STAMP_STRENGTH: float = 0.35
@@ -26,7 +27,10 @@ func _generate_stamp_image() -> void:
 			a = a * a
 			_stamp_image.set_pixel(x, y, Color(1.0, 1.0, 1.0, a * STAMP_STRENGTH))
 
-func stamp(world_pos: Vector3) -> void:
+func stamp(world_pos: Vector3, pixel_size: int = STAMP_PIXEL_SIZE, strength: float = STAMP_STRENGTH) -> void:
+	if not _map_size_synced and AiController.game_manager and AiController.game_manager.has_method("get_map_half_size"):
+		MAP_HALF_SIZE = AiController.game_manager.get_map_half_size()
+		_map_size_synced = true
 	var span: float = MAP_HALF_SIZE * 2.0
 	var u: float = (world_pos.x / span) + 0.5
 	var v: float = (world_pos.z / span) + 0.5

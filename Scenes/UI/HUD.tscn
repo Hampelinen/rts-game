@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3 uid="uid://d4hr46s175mpw"]
+[gd_scene load_steps=3 format=3 uid="uid://d4hr46s175mpw"]
 
 [ext_resource type="Script" uid="uid://ctnr8w2ogorv5" path="res://Scripts/HUD.gd" id="1_omqfp"]
+[ext_resource type="Script" uid="uid://c7g2t5vmame6g" path="res://Scripts/UI/HotkeyButton.gd" id="2_qc5w2"]
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1_omqfp")
@@ -45,8 +46,9 @@ mouse_filter = 0
 [node name="HQ" type="Label" parent="ActionPanel/ProductionPanel"]
 layout_mode = 2
 
-[node name="ButtonsContainer" type="VBoxContainer" parent="ActionPanel/ProductionPanel"]
+[node name="ButtonsContainer" type="GridContainer" parent="ActionPanel/ProductionPanel"]
 layout_mode = 2
+columns = 3
 
 [node name="TrainProgress" type="ProgressBar" parent="ActionPanel/ProductionPanel"]
 layout_mode = 2
@@ -64,6 +66,7 @@ mouse_filter = 0
 [node name="Build" type="Button" parent="ActionPanel/WorkerPanel"]
 layout_mode = 2
 text = "Build (Basic)"
+script = ExtResource("2_qc5w2")
 
 [node name="BuildMenuPanel" type="VBoxContainer" parent="ActionPanel"]
 visible = false
@@ -72,8 +75,9 @@ offset_right = 40.0
 offset_bottom = 40.0
 mouse_filter = 0
 
-[node name="ButtonsContainer" type="VBoxContainer" parent="ActionPanel/BuildMenuPanel"]
+[node name="ButtonsContainer" type="GridContainer" parent="ActionPanel/BuildMenuPanel"]
 layout_mode = 2
+columns = 3
 
 [node name="Back" type="Button" parent="ActionPanel/BuildMenuPanel"]
 layout_mode = 2

@@ -44,15 +44,16 @@ const DRAG_THRESHOLD: float = 8.0  # pixlar innan drag startar
 var selection_box: ColorRect
 
 func _ready() -> void:
-	#if not music_player.playing:
-		#music_player.play()
+	_compute_map_bounds()
+	
+	FogOfWar.enabled = MatchSettings.fog_of_war_enabled
+	
 	navigation_region = get_tree().current_scene.get_node("NavigationRegion3D")
 	call_deferred("_spawn_start")
 	call_deferred("_apply_ground_shader")
+	call_deferred("_apply_fog_shader")
 	
 	AiController.game_manager = self
-	#navigation_region = get_tree().current_scene.get_node("NavigationRegion3D")
-	#call_deferred("_spawn_start")
 
 	var camera_rig = get_node("../RTSCameraRig")
 	camera_rig.global_position = Vector3(-16, 0, 2)
@@ -74,32 +75,37 @@ func _ready() -> void:
 	style.border_color = Color(0.2, 0.9, 0.2, 0.8)
 	selection_box.add_theme_stylebox_override("panel", style)
 	get_node("../HUD").add_child(selection_box)
-	_compute_map_bounds()
+	#_compute_map_bounds()
 
 func _spawn_start() -> void:
-	var configs: Array = [
-		{"team_id": 0, "is_ai": false},
-		{"team_id": 1, "is_ai": true},
-		{"team_id": 2, "is_ai": true},
-		{"team_id": 3, "is_ai": true},
-	]
+	var total_players: int = 1 + clamp(MatchSettings.opponent_count, 1, PLAYER_SPAWN_POINTS.size() - 1)
+
+	var available_team_ids: Array = []
+	for i in range(TeamColors.PALETTE.size()):
+		available_team_ids.append(i)
+	available_team_ids.erase(MatchSettings.player_color_index)
+	available_team_ids.shuffle()
+
+	var configs: Array = []
+	configs.append({"team_id": MatchSettings.player_color_index, "is_ai": false})
+	for i in range(total_players - 1):
+		configs.append({"team_id": available_team_ids[i], "is_ai": true})
+
 	PlayerManager.setup_match(configs)
 	set_startup_resource_values()
 
-	for player_id in range(PLAYER_SPAWN_POINTS.size()):
+	for player_id in range(total_players):
 		var start_pos: Vector3 = PLAYER_SPAWN_POINTS[player_id]
 		place_building(start_pos, "HQ", player_id, false)
 		for i in range(3):
 			UnitManager.spawn_unit(null, "Worker", start_pos + Vector3(i * 2, 0, 4), player_id, false, false)
-		#for i in range(3):
-		#	UnitManager.spawn_unit(null, "Footman", start_pos + Vector3(i * 2, 0, 4), player_id, false, false)
 
 	var ui = get_node("../HUD")
 	ui.update_resource_labels()
 
 func _process(delta: float) -> void:
 	if placing_building and ghost_building_instance:
-		var result = Utils.raycast_from_mouse(camera, [$Ground])
+		var result = Utils.raycast_from_mouse(camera)
 		if result:
 			var pos = result.position
 			pos.x = round(pos.x / grid_size) * grid_size
@@ -170,7 +176,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				if get_viewport().is_input_handled():
 					return
 				# Vanligt enkelklick
-				var result = Utils.raycast_from_mouse(camera, [$Ground])
+				var result = Utils.raycast_from_mouse(camera)
 				if result:
 					var collider: Node = result.collider
 					if collider.is_in_group("buildings"):
@@ -202,7 +208,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	# Högerklick: resurs → gather, annars move
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
-		var result = Utils.raycast_from_mouse(camera, [$Ground])
+		var result = Utils.raycast_from_mouse(camera)
 		if result:
 			var node_hit: Node = result.collider
 			#print("Ray hit: ", node_hit)
@@ -489,17 +495,38 @@ func _apply_ground_shader() -> void:
 		push_warning("Ground-meshens material är inte en ShaderMaterial – kontrollera att du satte Material Override rätt.")
 		return
 	ground_mat.set_shader_parameter("path_mask", PathPainter.paint_texture)
+	ground_mat.set_shader_parameter("map_half_size", get_map_half_size())
 
 func _compute_map_bounds() -> void:
 	var ground_mesh: MeshInstance3D = get_tree().current_scene.get_node_or_null("NavigationRegion3D/Ground/MeshInstance3D")
 	if ground_mesh and ground_mesh.mesh:
 		var local_aabb: AABB = ground_mesh.mesh.get_aabb()
 		_map_bounds = ground_mesh.global_transform * local_aabb
+		print("Karta – uppmätt storlek: ", _map_bounds.size, " | half_size blir: ", max(_map_bounds.size.x, _map_bounds.size.z) * 0.5)
 	else:
 		push_warning("Kunde inte hitta Ground-mesh för att räkna ut kartgränser.")
+
+func get_map_half_size() -> float:
+	if _map_bounds.size == Vector3.ZERO:
+		return 60.0
+	return max(_map_bounds.size.x, _map_bounds.size.z) * 0.5
 
 func is_within_map_bounds(pos: Vector3, margin: float = 3.0) -> bool:
 	if _map_bounds.size == Vector3.ZERO:
 		return true  # okänt läge – hellre tillåta än blockera all byggnation
 	return pos.x > _map_bounds.position.x + margin and pos.x < _map_bounds.position.x + _map_bounds.size.x - margin \
 		and pos.z > _map_bounds.position.z + margin and pos.z < _map_bounds.position.z + _map_bounds.size.z - margin
+
+func _apply_fog_shader() -> void:
+	var fog_plane: MeshInstance3D = get_tree().current_scene.get_node_or_null("FogPlane")
+	if fog_plane == null:
+		push_warning("Kunde inte hitta FogPlane för fog of war-shadern.")
+		return
+	var fog_mat: ShaderMaterial = fog_plane.get_active_material(0) as ShaderMaterial
+	if fog_mat == null:
+		push_warning("FogPlane har inget ShaderMaterial – kontrollera Material Override.")
+		return
+	fog_mat.set_shader_parameter("explored_mask", FogOfWar.explored_texture)
+	fog_mat.set_shader_parameter("visible_mask", FogOfWar.visible_texture)
+	fog_mat.set_shader_parameter("map_half_size", get_map_half_size())
+	print("Fog shader fick map_half_size: ", get_map_half_size())

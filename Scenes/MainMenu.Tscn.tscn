@@ -22,23 +22,27 @@ offset_bottom = 69.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="lblMyGame" type="Label" parent="CanvasLayer/VBoxContainer"]
+[node name="MainButtons" type="VBoxContainer" parent="CanvasLayer/VBoxContainer"]
 layout_mode = 2
-text = "RTS 3D Game"
+
+[node name="lblMyGame" type="Label" parent="CanvasLayer/VBoxContainer/MainButtons"]
+layout_mode = 2
+text = "Working Title. 
+Storms of ???"
 horizontal_alignment = 1
 
-[node name="btnStart" type="Button" parent="CanvasLayer/VBoxContainer"]
+[node name="btnStart" type="Button" parent="CanvasLayer/VBoxContainer/MainButtons"]
 layout_mode = 2
 text = "New Game"
 
-[node name="btnOptions" type="Button" parent="CanvasLayer/VBoxContainer"]
+[node name="btnOptions" type="Button" parent="CanvasLayer/VBoxContainer/MainButtons"]
 layout_mode = 2
 text = "Options"
 
-[node name="btnExit" type="Button" parent="CanvasLayer/VBoxContainer"]
+[node name="btnExit" type="Button" parent="CanvasLayer/VBoxContainer/MainButtons"]
 layout_mode = 2
 text = "Exit"
 
-[connection signal="pressed" from="CanvasLayer/VBoxContainer/btnStart" to="." method="_on_start_pressed"]
-[connection signal="pressed" from="CanvasLayer/VBoxContainer/btnOptions" to="." method="_on_options_pressed"]
-[connection signal="pressed" from="CanvasLayer/VBoxContainer/btnExit" to="." method="_on_exit_pressed"]
+[connection signal="pressed" from="CanvasLayer/VBoxContainer/MainButtons/btnStart" to="." method="_on_start_pressed"]
+[connection signal="pressed" from="CanvasLayer/VBoxContainer/MainButtons/btnOptions" to="." method="_on_options_pressed"]
+[connection signal="pressed" from="CanvasLayer/VBoxContainer/MainButtons/btnExit" to="." method="_on_exit_pressed"]

@@ -11,12 +11,6 @@ extends StaticBody3D
 const ROOF_PREFIX := "Roof"
 var _roof_meshes: Array[MeshInstance3D] = []
 var owner_id: int = 0
-const TEAM_COLORS: Array[Color] = [
-	Color("#DB4C4C"),  # lag 0 – röd
-	Color("#4C7FDB"),  # lag 1 – blå
-	Color("#4CDB88"),  # lag 2 – grön
-	Color("#DBC44C"),  # lag 3 – gul
-]
 
 # --- Day/Night window tint ---
 const WINDOW_PREFIX := "Window_"
@@ -67,7 +61,7 @@ func _ready() -> void:
 
 	var player: PlayerManager.Player = PlayerManager.get_player(owner_id)
 	if player:
-		team_color = TEAM_COLORS[player.team_id % TEAM_COLORS.size()]
+		team_color = TeamColors.PALETTE[player.team_id % TeamColors.PALETTE.size()]
 
 	if building_type == "HQ":
 		build_progress = 1.0

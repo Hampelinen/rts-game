@@ -2,7 +2,7 @@ shader_type spatial;
 
 uniform vec4 base_color : source_color = vec4(0.2, 0.5, 0.15, 1.0);
 uniform sampler2D gravel_texture : source_color;
-uniform sampler2D path_mask : hint_default_black;
+uniform sampler2D path_mask : hint_default_black, repeat_disable;
 uniform float map_half_size = 60.0;
 uniform float gravel_uv_scale = 8.0;
 

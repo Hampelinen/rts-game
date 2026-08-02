@@ -23,12 +23,13 @@ var units = {
 			"stone": 0
 		},
 		"PopulationCost": 1,
-		"TrainTime" : 10
+		"TrainTime" : 10,
+		"DisplayName": "Serf",
 	},
 	"Footman" = {
 		"Health": 150,
 		"Mana": 0,
-		"Attack": 50,
+		"Attack": 25,
 		"AttackSpeed": 1,
 		"AttackRange": 3.0,
 		"Armor": 5,
@@ -37,34 +38,36 @@ var units = {
 		"EXP" : 0,
 		"Level": 1,
 		"Cost": {
-			"gold": 180,
+			"gold": 175,
 			"wood": 0,
 			"stone": 0,
 		},
 		"PopulationCost": 1,
 		"TrainTime" : 20,
 		"TrainWeight": 2,
+		"DisplayName": "Footman",
 	},
 	"Minuteman" = {
 		"Health": 100,
 		"Mana": 0,
-		"Attack": 35,
-		"AttackSpeed": 1.2,
-		"AttackRange": 5.0,
+		"Attack": 50,
+		"AttackSpeed": 0.5,
+		"AttackRange": 7.5,
 		"Armor": 3,
 		"MagicArmor": 1,
 		"MovementSpeed": 5.5,
 		"EXP" : 0,
 		"Level": 1,
 		"Cost": {
-			"gold": 150,
-			"wood": 50,
+			"gold": 50,
+			"wood": 150,
 			"stone": 0,
 		},
 		"PopulationCost": 1,
 		"TrainTime" : 18,
 		"RequiresBuilding": "LumberMill",
 		"TrainWeight": 1,
+		"DisplayName": "Minuteman",
 	}
 }
 
@@ -73,3 +76,6 @@ func get_data(unit_type: String) -> Dictionary:
 
 func get_requirement(unit_type: String) -> String:
 	return units[unit_type].get("RequiresBuilding", "")
+
+func get_display_name(unit_type: String) -> String:
+	return units[unit_type].get("DisplayName", unit_type)

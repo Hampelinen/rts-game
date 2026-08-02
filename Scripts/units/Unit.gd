@@ -15,13 +15,6 @@ var owner_id: int = 0
 @export var chop_sound_interval: float = 0.8
 var _is_underground: bool = false
 
-const TEAM_COLORS: Array[Color] = [
-	Color("#DB4C4C"),  # lag 0 – röd
-	Color("#4C7FDB"),  # lag 1 – blå
-	Color("#4CDB88"),  # lag 2 – grön
-	Color("#DBC44C"),  # lag 3 – gul
-]
-
 const FloatingTextScene = preload("res://Scenes/UI/FloatingText.tscn")
 const RESOURCE_TEXT_COLORS: Dictionary = {
 	"gold": Color(1.0, 0.85, 0.1),
@@ -30,6 +23,10 @@ const RESOURCE_TEXT_COLORS: Dictionary = {
 const CHOP_SOUND: AudioStream = preload("res://Assets/Sound/freesound_community-chopping-a-tree-with-hatchet-in-a-forest-close-up-68478.mp3")
 const MINE_SOUND: AudioStream = preload("res://Assets/Sound/Mining.mp3")
 const ATTACK_SOUND: AudioStream = preload("res://Assets/Sound/attack_hit.mp3")
+const ATTACK_SOUNDS: Dictionary = {
+	"Footman": preload("res://Assets/Sound/footman_attack.mp3"),
+	"Minuteman": preload("res://Assets/Sound/minuteman_attack.mp3"),
+}
 
 const GATHER_SOUNDS: Dictionary = {
 	"wood": CHOP_SOUND,
@@ -90,6 +87,7 @@ var _attack_assignments: Dictionary = {}  # anfallare -> slot-index
 const ATTACK_SLOT_COUNT: int = 8
 var _attack_is_manual: bool = true
 var last_attacker: Node = null
+var _attack_swing_active: bool = false
 
 var unit_id: int = -1
 var health: int = 0
@@ -150,7 +148,7 @@ func _ready() -> void:
 	
 	var player: PlayerManager.Player = PlayerManager.get_player(owner_id)
 	if player:
-		team_color = TEAM_COLORS[player.team_id % TEAM_COLORS.size()]
+		team_color = TeamColors.PALETTE[player.team_id % TeamColors.PALETTE.size()]
 	
 	if not anim_player:
 		push_warning("%s: Hittar ingen AnimationPlayer i GLB-instansen." % name)
@@ -384,8 +382,6 @@ func _physics_process(delta: float) -> void:
 				_update_movement(delta)
 				
 		State.ATTACKING:
-			#if Engine.get_physics_frames() % 30 == 0:
-				#print(name, " ATTACKING-case körs | target giltig: ", is_instance_valid(target_enemy))
 			if not is_instance_valid(target_enemy):
 				_to_idle()
 				return
@@ -400,17 +396,19 @@ func _physics_process(delta: float) -> void:
 			var dist: float = global_position.distance_to(target_enemy.global_position)
 
 			if dist <= required:
-				_play_alias("attack_01")
 				velocity = Vector3.ZERO
 				computed_velocity = Vector3.ZERO
 				if navigation_agent:
 					navigation_agent.set_velocity(Vector3.ZERO)
 				_face_point(target_enemy)
-				_start_loop_sound(ATTACK_SOUND)
 				attack_timer -= delta
-				if attack_timer <= 0.0:
+				if attack_timer <= 0.0 and not _attack_swing_active:
 					attack_timer = attack_interval
+					_attack_swing_active = true
+					_play_alias("attack_01")
+					_start_loop_sound(ATTACK_SOUNDS.get(unit_type, ATTACK_SOUND))
 					target_enemy.take_damage(attack_damage, self)
+					_await_attack_swing_finish()
 			else:
 				_play_alias("walk")
 				_stop_loop_sound()
@@ -1151,3 +1149,13 @@ func _teleport_to_home() -> void:
 	if home:
 		global_position = home.global_position + Vector3(randf_range(-2.0, 2.0), 0, randf_range(-2.0, 2.0))
 	_to_idle()
+
+func _await_attack_swing_finish() -> void:
+	var anim_name: String = _resolve_anim_name("attack_01")
+	var duration: float = attack_interval
+	if anim_player and anim_name != "":
+		var anim := anim_player.get_animation(anim_name)
+		if anim:
+			duration = max(duration, anim.length)
+	await get_tree().create_timer(duration).timeout
+	_attack_swing_active = false

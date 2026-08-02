@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3 uid="uid://chjgi1yh3565o"]
+[gd_scene load_steps=21 format=3 uid="uid://chjgi1yh3565o"]
 
 [ext_resource type="Script" uid="uid://doq34qvmal73g" path="res://Scripts/UI/RTSCameraRig.gd" id="1_21xkr"]
 [ext_resource type="Script" uid="uid://enx1iaxu5f26" path="res://Scripts/game_manager.gd" id="1_jjgbg"]
@@ -10,6 +10,14 @@
 [ext_resource type="Texture2D" uid="uid://3d58dpxyju0n" path="res://Assets/Textures/gravel_seamless.png" id="6_6iyac"]
 [ext_resource type="Script" uid="uid://b7l7ijxplma30" path="res://Scripts/resource/ResourceNode.gd" id="7_6bp64"]
 [ext_resource type="AudioStream" uid="uid://cdpauafvy7600" path="res://Assets/Sound/Main_menu.mp3" id="8_344ge"]
+[ext_resource type="Shader" uid="uid://ddbtg3ll0mfl8" path="res://Assets/Shaders/fog.gdshader" id="11_d1ilt"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6iyac"]
+render_priority = 0
+shader = ExtResource("11_d1ilt")
+shader_parameter/map_half_size = 60.0
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_d1ilt"]
 
 [sub_resource type="Environment" id="Environment_jjgbg"]
 background_mode = 2
@@ -38,6 +46,11 @@ shader_parameter/gravel_uv_scale = 8.0
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_hptm8"]
 
 [node name="Main" type="Node3D"]
+
+[node name="FogPlane" type="MeshInstance3D" parent="." groups=["fog_plane"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+material_override = SubResource("ShaderMaterial_6iyac")
+mesh = SubResource("PlaneMesh_d1ilt")
 
 [node name="RTSCameraRig" type="Node3D" parent="."]
 script = ExtResource("1_21xkr")

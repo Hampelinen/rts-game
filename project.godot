@@ -28,6 +28,9 @@ AiController="*res://Scripts/AI/AIController.gd"
 DayNightCycle="*res://Scripts/world/DayNightCycle.gd"
 PathPainter="*res://Scripts/world/PathPainter.gd"
 UpgradeManager="*res://Scripts/core/UpgradeManager.gd"
+MatchSettings="*res://Scripts/core/MatchSettings.gd"
+TeamColors="*res://Scripts/core/TeamColors.gd"
+FogOfWar="*res://Scripts/world/FogOfWar.gd"
 
 [display]
 
