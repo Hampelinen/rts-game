@@ -276,7 +276,7 @@ func take_damage(amount: int, attacker: Node = null) -> void:
 
 func _die() -> void:
 	if AiController.game_manager and AiController.game_manager.has_method("free_area"):
-		AiController.game_manager.free_area(grid_origin_cell, grid_footprint_size)
+		AiController.game_manager.free_area(global_position, grid_footprint_size)
 	if nav_obstacle and is_instance_valid(nav_obstacle):
 		nav_obstacle.get_parent().remove_child(nav_obstacle)
 		nav_obstacle.free()

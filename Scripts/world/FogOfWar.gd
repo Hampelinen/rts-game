@@ -46,20 +46,10 @@ func _process(delta: float) -> void:
 	if not _map_size_synced and AiController.game_manager and AiController.game_manager.has_method("get_map_half_size"):
 		_map_half_size = AiController.game_manager.get_map_half_size()
 		_map_size_synced = true
-	if _fog_plane == null:
-		_fog_plane = get_tree().get_first_node_in_group("fog_plane")
-	if _fog_plane:
-		_fog_plane.visible = enabled
-		_fog_plane.global_position.y = FOG_PLANE_HEIGHT
 
-		if _map_size_synced and not _fog_plane_sized:
-			var plane_mesh: PlaneMesh = _fog_plane.mesh as PlaneMesh
-			if plane_mesh:
-				var full_size: float = _map_half_size * 2.0 + 60.0
-				plane_mesh.size = Vector2(full_size, full_size)
-				_fog_plane_sized = true
 	if not enabled:
 		return
+
 	_update_timer -= delta
 	if _update_timer > 0.0:
 		return
@@ -85,7 +75,12 @@ func _update_visibility() -> void:
 		var vision: float = b.vision_range if "vision_range" in b else DEFAULT_VISION_RANGE + 2.0
 		_reveal_at(b.global_position, vision)
 		observers.append({"pos": b.global_position, "vision": vision})
-
+	
+	for r in get_tree().get_nodes_in_group("resource"):
+		if not is_instance_valid(r):
+			continue
+		r.visible = is_position_explored(r.global_position)
+	
 	visible_texture.update(_visible_image)
 	explored_texture.update(_explored_image)
 
@@ -100,19 +95,16 @@ func _is_position_currently_visible(pos: Vector3, observers: Array) -> bool:
 
 func _update_enemy_building_ghosts(observers: Array) -> void:
 	var seen_ids: Array = []
-
 	for b in get_tree().get_nodes_in_group("buildings"):
 		if not is_instance_valid(b) or not ("owner_id" in b) or b.owner_id == 0:
 			continue
-
 		var id: int = b.get_instance_id()
 		seen_ids.append(id)
 		var currently_visible: bool = _is_position_currently_visible(b.global_position, observers)
-
+		print(b.name, " | owner: ", b.owner_id, " | is_complete: ", b.get("is_complete"), " | currently_visible: ", currently_visible, " | b.visible FÖRE: ", b.visible)
 		if not _building_ghosts.has(id):
 			_building_ghosts[id] = {"ghost": null}
 		var record: Dictionary = _building_ghosts[id]
-
 		if currently_visible:
 			b.visible = true
 			if record["ghost"]:
@@ -126,16 +118,7 @@ func _update_enemy_building_ghosts(observers: Array) -> void:
 				record = _building_ghosts[id]
 			if record["ghost"]:
 				record["ghost"].visible = true
-
-	for id in _building_ghosts.keys():
-		if id in seen_ids:
-			continue
-		var record: Dictionary = _building_ghosts[id]
-		if record["ghost"] == null:
-			continue
-		if _is_position_currently_visible(record["ghost"].global_position, observers):
-			record["ghost"].queue_free()
-			_building_ghosts.erase(id)
+		print(b.name, " | b.visible EFTER: ", b.visible, " | ghost finns: ", record["ghost"] != null)
 
 func _update_enemy_unit_visibility(observers: Array) -> void:
 	for u in UnitManager.units.values():
@@ -156,7 +139,6 @@ func _reveal_at(world_pos: Vector3, radius: float) -> void:
 	var span: float = _map_half_size * 2.0
 	var u: float = (world_pos.x / span) + 0.5
 	var v: float = (world_pos.z / span) + 0.5
-	print("Avslöjar vid world_pos: ", world_pos, " -> UV: (", u, ", ", v, ")")
 	var stamp_px: int = max(4, int((radius * 2.0 / span) * TEXTURE_SIZE))
 
 	var resized: Image = _reveal_stamp.duplicate()
@@ -167,3 +149,12 @@ func _reveal_at(world_pos: Vector3, radius: float) -> void:
 
 	_visible_image.blend_rect(resized, Rect2i(Vector2i.ZERO, resized.get_size()), dest)
 	_explored_image.blend_rect(resized, Rect2i(Vector2i.ZERO, resized.get_size()), dest)
+
+func is_position_explored(world_pos: Vector3) -> bool:
+	var span: float = _map_half_size * 2.0
+	var u: float = (world_pos.x / span) + 0.5
+	var v: float = (world_pos.z / span) + 0.5
+	if u < 0.0 or u > 1.0 or v < 0.0 or v > 1.0:
+		return false
+	var px: Vector2i = Vector2i(int(u * TEXTURE_SIZE), int(v * TEXTURE_SIZE))
+	return _explored_image.get_pixelv(px).a > 0.05

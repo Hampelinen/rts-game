@@ -133,7 +133,7 @@ var manual_target: Vector3 = Vector3.ZERO
 var target_building: Node = null
 var build_spot: Vector3 = Vector3.ZERO
 var _is_registered_builder: bool = false
-const BUILD_GRID_CELL_SIZE: float = 4.0  # måste matcha grid_size i game_manager.g
+const BUILD_GRID_CELL_SIZE: float = BuildingData.GRID_CELL_SIZE
 
 # --- path painter ---
 var _path_stamp_timer: float = 0.0

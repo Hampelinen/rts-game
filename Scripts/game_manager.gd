@@ -28,7 +28,7 @@ var _match_over: bool = false
 var _win_check_timer: float = 0.0
 const WIN_CHECK_INTERVAL: float = 2.0
 
-var grid_size: int = 4
+var grid_size: float = BuildingData.GRID_CELL_SIZE
 var placing_building: bool = false
 var ghost_building_instance
 var _ghost_materials: Array[StandardMaterial3D] = []
@@ -51,7 +51,6 @@ func _ready() -> void:
 	navigation_region = get_tree().current_scene.get_node("NavigationRegion3D")
 	call_deferred("_spawn_start")
 	call_deferred("_apply_ground_shader")
-	call_deferred("_apply_fog_shader")
 	
 	AiController.game_manager = self
 
@@ -107,14 +106,10 @@ func _process(delta: float) -> void:
 	if placing_building and ghost_building_instance:
 		var result = Utils.raycast_from_mouse(camera)
 		if result:
-			var pos = result.position
-			pos.x = round(pos.x / grid_size) * grid_size
-			pos.z = round(pos.z / grid_size) * grid_size
-			ghost_building_instance.global_position = Vector3(pos.x, 0, pos.z)
-
 			var size: Vector2i = BuildingData.get_data(BuildingData.selectedBuilding).get("size", Vector2i(1, 1))
-			var origin_cell: Vector2i = world_to_cell(Vector3(pos.x, 0, pos.z))
-			_set_ghost_valid(is_area_free(origin_cell, size) and not _is_blocked_by_resource(Vector3(pos.x, 0, pos.z), size))
+			var snapped: Vector3 = snap_to_grid(result.position, size)
+			ghost_building_instance.global_position = snapped
+			_set_ghost_valid(is_area_free(snapped, size) and not _is_blocked_by_resource(snapped, size))
 	
 	if _match_over:
 		return
@@ -288,9 +283,8 @@ func place_building(pos: Vector3, building_type: String = "HQ", owner_id: int = 
 		return null
 
 	var size: Vector2i = BuildingData.get_data(building_type).get("size", Vector2i(1, 1))
-	var origin_cell: Vector2i = world_to_cell(pos)
-	if not is_area_free(origin_cell, size) or _is_blocked_by_resource(pos, size):
-		#print("Kan inte placera här – upptaget eller för nära en resurs.")
+	var snapped_pos: Vector3 = snap_to_grid(pos, size)
+	if not is_area_free(snapped_pos, size) or _is_blocked_by_resource(snapped_pos, size):
 		return null
 
 	if check_cost:
@@ -298,9 +292,8 @@ func place_building(pos: Vector3, building_type: String = "HQ", owner_id: int = 
 
 	var scene = load("res://Scenes/Buildings/%s.tscn" % building_type)
 	var new_building = scene.instantiate()
-	new_building.global_position = pos
+	new_building.global_position = snapped_pos
 	new_building.owner_id = owner_id
-	new_building.grid_origin_cell = origin_cell
 	new_building.grid_footprint_size = size
 	navigation_region.add_child(new_building)
 
@@ -313,8 +306,8 @@ func place_building(pos: Vector3, building_type: String = "HQ", owner_id: int = 
 		obstacle.carve_navigation_mesh = true
 		new_building.nav_obstacle = obstacle
 		rebake_navigation()
-		
-	mark_area_occupied(origin_cell, size)
+
+	mark_area_occupied(snapped_pos, size)
 	return new_building
 
 func set_startup_resource_values() -> void:
@@ -386,15 +379,6 @@ func _set_ghost_valid(is_valid: bool) -> void:
 func world_to_cell(pos: Vector3) -> Vector2i:
 	return Vector2i(round(pos.x / grid_size), round(pos.z / grid_size))
 
-func is_area_free(origin_cell: Vector2i, size: Vector2i) -> bool:
-	var half_x: int = size.x / 2
-	var half_z: int = size.y / 2
-	for x in range(origin_cell.x - half_x, origin_cell.x - half_x + size.x):
-		for z in range(origin_cell.y - half_z, origin_cell.y - half_z + size.y):
-			if occupied_cells.has(Vector2i(x, z)):
-				return false
-	return true
-	
 func _is_blocked_by_resource(pos: Vector3, size: Vector2i) -> bool:
 	var half_extent: float = max(size.x, size.y) * grid_size * 0.5
 	for n in get_tree().get_nodes_in_group("resource"):
@@ -404,20 +388,48 @@ func _is_blocked_by_resource(pos: Vector3, size: Vector2i) -> bool:
 			return true
 	return false
 
-func mark_area_occupied(origin_cell: Vector2i, size: Vector2i) -> void:
-	var half_x: int = size.x / 2
-	var half_z: int = size.y / 2
-	for x in range(origin_cell.x - half_x, origin_cell.x - half_x + size.x):
-		for z in range(origin_cell.y - half_z, origin_cell.y - half_z + size.y):
-			occupied_cells[Vector2i(x, z)] = true
+func is_area_free(center: Vector3, size: Vector2i) -> bool:
+	for cell in get_footprint_cells(center, size):
+		if occupied_cells.has(cell):
+			return false
+	return true
 
-func free_area(origin_cell: Vector2i, size: Vector2i) -> void:
-	var half_x: int = size.x / 2
-	var half_z: int = size.y / 2
-	for x in range(origin_cell.x - half_x, origin_cell.x - half_x + size.x):
-		for z in range(origin_cell.y - half_z, origin_cell.y - half_z + size.y):
-			occupied_cells.erase(Vector2i(x, z))
+func mark_area_occupied(center: Vector3, size: Vector2i) -> void:
+	for cell in get_footprint_cells(center, size):
+		occupied_cells[cell] = true
 
+func free_area(center: Vector3, size: Vector2i) -> void:
+	for cell in get_footprint_cells(center, size):
+		occupied_cells.erase(cell)
+
+func snap_to_grid(pos: Vector3, size: Vector2i) -> Vector3:
+	var snapped := pos
+	if size.x % 2 == 0:
+		snapped.x = (floor(pos.x / grid_size) + 0.5) * grid_size
+	else:
+		snapped.x = round(pos.x / grid_size) * grid_size
+	if size.y % 2 == 0:
+		snapped.z = (floor(pos.z / grid_size) + 0.5) * grid_size
+	else:
+		snapped.z = round(pos.z / grid_size) * grid_size
+	snapped.y = 0.0
+	return snapped
+
+func get_footprint_cells(center: Vector3, size: Vector2i) -> Array:
+	var cells: Array = []
+	var min_x: float = center.x - (size.x * grid_size) / 2.0
+	var min_z: float = center.z - (size.y * grid_size) / 2.0
+	for ix in range(size.x):
+		for iz in range(size.y):
+			var cell_x: int = int(round((min_x + ix * grid_size + grid_size / 2.0) / grid_size))
+			var cell_z: int = int(round((min_z + iz * grid_size + grid_size / 2.0) / grid_size))
+			cells.append(Vector2i(cell_x, cell_z))
+	return cells
+
+
+
+
+# -- Game
 func _check_win_condition() -> void:
 	var teams_with_buildings: Dictionary = {}  # team_id -> true
 	for b in get_tree().get_nodes_in_group("buildings"):
@@ -495,6 +507,8 @@ func _apply_ground_shader() -> void:
 		push_warning("Ground-meshens material är inte en ShaderMaterial – kontrollera att du satte Material Override rätt.")
 		return
 	ground_mat.set_shader_parameter("path_mask", PathPainter.paint_texture)
+	ground_mat.set_shader_parameter("explored_mask", FogOfWar.explored_texture)
+	ground_mat.set_shader_parameter("visible_mask", FogOfWar.visible_texture)
 	ground_mat.set_shader_parameter("map_half_size", get_map_half_size())
 
 func _compute_map_bounds() -> void:
@@ -516,17 +530,3 @@ func is_within_map_bounds(pos: Vector3, margin: float = 3.0) -> bool:
 		return true  # okänt läge – hellre tillåta än blockera all byggnation
 	return pos.x > _map_bounds.position.x + margin and pos.x < _map_bounds.position.x + _map_bounds.size.x - margin \
 		and pos.z > _map_bounds.position.z + margin and pos.z < _map_bounds.position.z + _map_bounds.size.z - margin
-
-func _apply_fog_shader() -> void:
-	var fog_plane: MeshInstance3D = get_tree().current_scene.get_node_or_null("FogPlane")
-	if fog_plane == null:
-		push_warning("Kunde inte hitta FogPlane för fog of war-shadern.")
-		return
-	var fog_mat: ShaderMaterial = fog_plane.get_active_material(0) as ShaderMaterial
-	if fog_mat == null:
-		push_warning("FogPlane har inget ShaderMaterial – kontrollera Material Override.")
-		return
-	fog_mat.set_shader_parameter("explored_mask", FogOfWar.explored_texture)
-	fog_mat.set_shader_parameter("visible_mask", FogOfWar.visible_texture)
-	fog_mat.set_shader_parameter("map_half_size", get_map_half_size())
-	print("Fog shader fick map_half_size: ", get_map_half_size())

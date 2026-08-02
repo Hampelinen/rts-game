@@ -2,6 +2,8 @@
 
 extends Node
 
+const GRID_CELL_SIZE: float = 2.5
+
 var buildings = {
 	"HQ": {
 		"gold" : 500,

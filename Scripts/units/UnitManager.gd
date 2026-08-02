@@ -212,10 +212,8 @@ func _is_valid_spawn_position(pos: Vector3) -> bool:
 	if gm:
 		if gm.has_method("is_within_map_bounds") and not gm.is_within_map_bounds(pos):
 			return false
-		if gm.has_method("world_to_cell") and gm.has_method("is_area_free"):
-			var cell: Vector2i = gm.world_to_cell(pos)
-			if not gm.is_area_free(cell, Vector2i(1, 1)):
-				return false
+		if gm.has_method("is_area_free") and not gm.is_area_free(pos, Vector2i(1, 1)):
+			return false
 		if gm.has_method("_is_blocked_by_resource") and gm._is_blocked_by_resource(pos, Vector2i(1, 1)):
 			return false
 	return true
