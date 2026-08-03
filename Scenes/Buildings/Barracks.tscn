@@ -12,7 +12,7 @@
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_rl2p3"]
 
-[node name="Barracks" type="StaticBody3D" groups=["buildings"]]
+[node name="Barracks" type="StaticBody3D"]
 script = ExtResource("1_t1xl4")
 building_type = "Barracks"
 
@@ -37,7 +37,7 @@ transform = Transform3D(5, 0, 0, 0, 5, 0, 0, 0, 5, 0.0447125, 0.945322, -0.00479
 light_color = Color(1, 0.701961, 0.278431, 1)
 light_energy = 0.5
 
-[node name="Selected" type="Sprite3D" parent="."]
+[node name="Selected" type="Sprite3D" parent="." groups=["buildings"]]
 transform = Transform3D(7, 0, 0, 0, -3.0598e-07, 7, 0, -7, -3.0598e-07, 0, 0.0135233, 0)
 visible = false
 texture = ExtResource("2_t1xl4")

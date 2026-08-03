@@ -101,24 +101,33 @@ func _update_enemy_building_ghosts(observers: Array) -> void:
 		var id: int = b.get_instance_id()
 		seen_ids.append(id)
 		var currently_visible: bool = _is_position_currently_visible(b.global_position, observers)
-		print(b.name, " | owner: ", b.owner_id, " | is_complete: ", b.get("is_complete"), " | currently_visible: ", currently_visible, " | b.visible FÖRE: ", b.visible)
 		if not _building_ghosts.has(id):
-			_building_ghosts[id] = {"ghost": null}
+			_building_ghosts[id] = {"ghost": null, "seen": false}
 		var record: Dictionary = _building_ghosts[id]
 		if currently_visible:
 			b.visible = true
+			record["seen"] = true
 			if record["ghost"]:
 				record["ghost"].queue_free()
 				record["ghost"] = null
-				_building_ghosts[id] = record
+			_building_ghosts[id] = record
 		else:
 			b.visible = false
-			if record["ghost"] == null and ("is_complete" in b) and b.is_complete:
+			if record["ghost"] == null and record["seen"] and ("is_complete" in b) and b.is_complete:
 				_create_ghost_snapshot(id, b)
 				record = _building_ghosts[id]
 			if record["ghost"]:
 				record["ghost"].visible = true
-		print(b.name, " | b.visible EFTER: ", b.visible, " | ghost finns: ", record["ghost"] != null)
+
+	for id in _building_ghosts.keys():
+		if id in seen_ids:
+			continue
+		var record: Dictionary = _building_ghosts[id]
+		if record["ghost"] == null:
+			continue
+		if _is_position_currently_visible(record["ghost"].global_position, observers):
+			record["ghost"].queue_free()
+			_building_ghosts.erase(id)
 
 func _update_enemy_unit_visibility(observers: Array) -> void:
 	for u in UnitManager.units.values():

@@ -88,6 +88,8 @@ const ATTACK_SLOT_COUNT: int = 8
 var _attack_is_manual: bool = true
 var last_attacker: Node = null
 var _attack_swing_active: bool = false
+var is_attack_moving: bool = false
+var attack_move_destination: Vector3 = Vector3.ZERO
 
 var unit_id: int = -1
 var health: int = 0
@@ -192,6 +194,7 @@ func _ready() -> void:
 
 # Högerklick (manuell move)
 func move_to(target_position: Vector3) -> void:
+	is_attack_moving = false
 	if is_instance_valid(target_building) and _is_registered_builder:
 		target_building.remove_builder(self)
 	_is_registered_builder = false
@@ -263,10 +266,11 @@ func _physics_process(delta: float) -> void:
 	match state:
 		State.IDLE:
 			_update_movement(delta)
-			_idle_scan_timer -= delta
-			if _idle_scan_timer <= 0.0:
-				_idle_scan_timer = 0.5
-				_try_auto_acquire_target()
+			if not is_manual_move or is_attack_moving:
+				_idle_scan_timer -= delta
+				if _idle_scan_timer <= 0.0:
+					_idle_scan_timer = 0.5
+					_try_auto_acquire_target()
 			_update_idle_variant(delta)
 
 		State.TO_RESOURCE:
@@ -507,10 +511,10 @@ func _update_movement(delta: float) -> void:
 			_path_stamp_timer = PATH_STAMP_INTERVAL
 			PathPainter.stamp(global_position)
 	
-	# Stanna vid manuell target
 	if is_manual_move:
 		if navigation_agent.is_navigation_finished() or global_position.distance_to(manual_target) <= manual_move_stop_radius:
 			is_manual_move = false
+			is_attack_moving = false
 			computed_velocity = Vector3.ZERO
 			velocity = Vector3.ZERO
 
@@ -675,26 +679,30 @@ func _to_idle() -> void:
 	target_enemy = null
 	target_dropoff = null
 	state = State.IDLE
-	
-	# nolla “jobb” och manuell rörelse
+
 	target_resource = null
 	carrying_type = ""
 	carrying_amount = 0
+
+	if is_attack_moving:
+		is_manual_move = true
+		manual_target = attack_move_destination
+		_set_avoidance(true)
+		if navigation_agent:
+			navigation_agent.target_desired_distance = manual_move_stop_radius
+			navigation_agent.set_target_position(attack_move_destination)
+		return
+
 	is_manual_move = false
 	manual_target = global_position
 
-	# stoppa allt rörelsemässigt
 	computed_velocity = Vector3.ZERO
 	velocity = Vector3.ZERO
 	if navigation_agent:
 		navigation_agent.set_velocity(Vector3.ZERO)
-		# “kapa” pathen genom att sätta målet till nuvarande position
 		navigation_agent.set_target_position(global_position)
-		# (om din Godot-version har det: navigation_agent.clear_path())
 
-	# tillbaka till normal avoidance (ifall vi stängde av vid dropoff)
 	_set_avoidance(true)
-	# litet stop-avstånd i idle så inget drar iväg
 	if not navigation_agent:
 		print("här dör det")
 		return
@@ -923,9 +931,9 @@ func _fix_shading(root: Node) -> void:
 
 func attack_at(target: Node, is_manual: bool = true) -> void:
 	if target == null or not target.has_method("take_damage"):
-		#print(name, " attack_at avbröts – target null: ", target == null)
 		return
-	#print(name, " attack_at() startar mot ", target, " | avstånd just nu: ", global_position.distance_to(target.global_position))
+	if is_manual:
+		is_attack_moving = false
 	target_enemy = target
 	is_manual_move = false
 	attack_timer = 0.0
@@ -1056,6 +1064,20 @@ func _attack_slot_position(index: int, min_radius: float) -> Vector3:
 
 func release_attack_slot(attacker: Node) -> void:
 	_attack_assignments.erase(attacker)
+
+func attack_move_to(destination: Vector3) -> void:
+	if is_instance_valid(target_building) and _is_registered_builder:
+		target_building.remove_builder(self)
+	_is_registered_builder = false
+	target_building = null
+
+	is_attack_moving = true
+	attack_move_destination = destination
+	_to_idle()
+
+func halt() -> void:
+	is_attack_moving = false
+	_to_idle()
 
 func _spawn_floating_text(amount: int, resource_type: String) -> void:
 	if owner_id != 0:

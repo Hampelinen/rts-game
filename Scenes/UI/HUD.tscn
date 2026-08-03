@@ -1,7 +1,11 @@
-[gd_scene load_steps=3 format=3 uid="uid://d4hr46s175mpw"]
+[gd_scene load_steps=5 format=3 uid="uid://d4hr46s175mpw"]
 
 [ext_resource type="Script" uid="uid://ctnr8w2ogorv5" path="res://Scripts/HUD.gd" id="1_omqfp"]
 [ext_resource type="Script" uid="uid://c7g2t5vmame6g" path="res://Scripts/UI/HotkeyButton.gd" id="2_qc5w2"]
+[ext_resource type="Shader" uid="uid://58ustrrreqy2" path="res://Assets/Shaders/minimap_fog.gdshader" id="2_xaom8"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4bm6u"]
+shader = ExtResource("2_xaom8")
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1_omqfp")
@@ -25,63 +29,152 @@ layout_mode = 2
 [node name="PopulationLabel" type="Label" parent="ResourceBar"]
 layout_mode = 2
 
-[node name="ActionPanel" type="Control" parent="."]
+[node name="BottomHUD" type="Control" parent="."]
 layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="MinimapPanel" type="Control" parent="BottomHUD"]
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="MinimapBackground" type="ColorRect" parent="BottomHUD/MinimapPanel"]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+color = Color(0.2, 0.501961, 0.121569, 1)
+
+[node name="MinimapFog" type="TextureRect" parent="BottomHUD/MinimapPanel"]
+material = SubResource("ShaderMaterial_4bm6u")
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="MinimapDots" type="Control" parent="BottomHUD/MinimapPanel"]
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="InfoPanel" type="PanelContainer" parent="BottomHUD"]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="InfoMargin" type="MarginContainer" parent="BottomHUD/InfoPanel"]
+layout_mode = 2
+
+[node name="InfoRoot" type="VBoxContainer" parent="BottomHUD/InfoPanel/InfoMargin"]
+layout_mode = 2
+
+[node name="InfoLayout" type="HBoxContainer" parent="BottomHUD/InfoPanel/InfoMargin/InfoRoot"]
+layout_mode = 2
+
+[node name="PortraitColumn" type="VBoxContainer" parent="BottomHUD/InfoPanel/InfoMargin/InfoRoot/InfoLayout"]
+layout_mode = 2
+
+[node name="Portrait" type="TextureRect" parent="BottomHUD/InfoPanel/InfoMargin/InfoRoot/InfoLayout/PortraitColumn"]
+layout_mode = 2
+
+[node name="HPLabel" type="Label" parent="BottomHUD/InfoPanel/InfoMargin/InfoRoot/InfoLayout/PortraitColumn"]
+layout_mode = 2
+
+[node name="StatsColumn" type="VBoxContainer" parent="BottomHUD/InfoPanel/InfoMargin/InfoRoot/InfoLayout"]
+layout_mode = 2
+
+[node name="NameLabel" type="Label" parent="BottomHUD/InfoPanel/InfoMargin/InfoRoot/InfoLayout/StatsColumn"]
+layout_mode = 2
+
+[node name="ArmorLabel" type="Label" parent="BottomHUD/InfoPanel/InfoMargin/InfoRoot/InfoLayout/StatsColumn"]
+layout_mode = 2
+
+[node name="AttackLabel" type="Label" parent="BottomHUD/InfoPanel/InfoMargin/InfoRoot/InfoLayout/StatsColumn"]
+layout_mode = 2
+
+[node name="BuildProgress" type="ProgressBar" parent="BottomHUD/InfoPanel/InfoMargin/InfoRoot/InfoLayout/StatsColumn"]
+layout_mode = 2
+
+[node name="TrainProgress" type="ProgressBar" parent="BottomHUD/InfoPanel/InfoMargin/InfoRoot/InfoLayout/StatsColumn"]
+layout_mode = 2
+
+[node name="QueueContainer" type="Control" parent="BottomHUD/InfoPanel/InfoMargin/InfoRoot/InfoLayout/StatsColumn"]
+layout_mode = 2
+
+[node name="QueueRow" type="HBoxContainer" parent="BottomHUD/InfoPanel/InfoMargin/InfoRoot/InfoLayout/StatsColumn/QueueContainer"]
+layout_mode = 2
+offset_top = -4.0
+offset_right = 4.0
+offset_bottom = -4.0
+
+[node name="IconRowContainer" type="Control" parent="BottomHUD/InfoPanel/InfoMargin/InfoRoot"]
+layout_mode = 2
+
+[node name="IconRow" type="HBoxContainer" parent="BottomHUD/InfoPanel/InfoMargin/InfoRoot/IconRowContainer"]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="ActionPanel" type="Control" parent="BottomHUD"]
+layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 10.0
-offset_top = -198.0
+offset_top = 842.0
 offset_right = 310.0
-offset_bottom = 2.0
+offset_bottom = 1042.0
 grow_vertical = 0
 
-[node name="ProductionPanel" type="VBoxContainer" parent="ActionPanel"]
+[node name="ProductionPanel" type="VBoxContainer" parent="BottomHUD/ActionPanel"]
 visible = false
 layout_mode = 0
 offset_right = 40.0
 offset_bottom = 40.0
 mouse_filter = 0
 
-[node name="HQ" type="Label" parent="ActionPanel/ProductionPanel"]
+[node name="HQ" type="Label" parent="BottomHUD/ActionPanel/ProductionPanel"]
 layout_mode = 2
 
-[node name="ButtonsContainer" type="GridContainer" parent="ActionPanel/ProductionPanel"]
+[node name="ButtonsContainer" type="GridContainer" parent="BottomHUD/ActionPanel/ProductionPanel"]
 layout_mode = 2
 columns = 3
 
-[node name="TrainProgress" type="ProgressBar" parent="ActionPanel/ProductionPanel"]
-layout_mode = 2
-
-[node name="QueueLabel" type="Label" parent="ActionPanel/ProductionPanel"]
-layout_mode = 2
-
-[node name="WorkerPanel" type="VBoxContainer" parent="ActionPanel"]
+[node name="WorkerPanel" type="VBoxContainer" parent="BottomHUD/ActionPanel"]
 visible = false
 layout_mode = 0
 offset_right = 40.0
 offset_bottom = 40.0
 mouse_filter = 0
 
-[node name="Build" type="Button" parent="ActionPanel/WorkerPanel"]
+[node name="Build" type="Button" parent="BottomHUD/ActionPanel/WorkerPanel"]
 layout_mode = 2
 text = "Build (Basic)"
 script = ExtResource("2_qc5w2")
 
-[node name="BuildMenuPanel" type="VBoxContainer" parent="ActionPanel"]
+[node name="BuildMenuPanel" type="VBoxContainer" parent="BottomHUD/ActionPanel"]
 visible = false
 layout_mode = 0
 offset_right = 40.0
 offset_bottom = 40.0
 mouse_filter = 0
 
-[node name="ButtonsContainer" type="GridContainer" parent="ActionPanel/BuildMenuPanel"]
+[node name="ButtonsContainer" type="GridContainer" parent="BottomHUD/ActionPanel/BuildMenuPanel"]
 layout_mode = 2
 columns = 3
 
-[node name="Back" type="Button" parent="ActionPanel/BuildMenuPanel"]
+[node name="BackButton" type="Button" parent="BottomHUD/ActionPanel/BuildMenuPanel"]
 layout_mode = 2
 text = "Back"
 
-[connection signal="pressed" from="ActionPanel/WorkerPanel/Build" to="." method="_on_build_btn_pressed"]
-[connection signal="pressed" from="ActionPanel/BuildMenuPanel/Back" to="." method="_on_back_btn_pressed"]
+[node name="CombatPanel" type="VBoxContainer" parent="BottomHUD/ActionPanel"]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="ButtonsContainer" type="GridContainer" parent="BottomHUD/ActionPanel/CombatPanel"]
+layout_mode = 2
+columns = 3
+
+[connection signal="pressed" from="BottomHUD/ActionPanel/WorkerPanel/Build" to="." method="_on_build_btn_pressed"]
+[connection signal="pressed" from="BottomHUD/ActionPanel/BuildMenuPanel/BackButton" to="." method="_on_back_btn_pressed"]

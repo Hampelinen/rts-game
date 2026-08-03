@@ -43,6 +43,9 @@ var drag_end: Vector2 = Vector2.ZERO
 const DRAG_THRESHOLD: float = 8.0  # pixlar innan drag startar
 var selection_box: ColorRect
 
+# --- Combat ---
+var pending_attack_move: bool = false
+
 func _ready() -> void:
 	_compute_map_bounds()
 	
@@ -172,6 +175,16 @@ func _unhandled_input(event: InputEvent) -> void:
 					return
 				# Vanligt enkelklick
 				var result = Utils.raycast_from_mouse(camera)
+				
+				if pending_attack_move:
+					pending_attack_move = false
+					if result:
+						var target_point: Vector3 = result.position
+						for u in UnitManager.get_own_selected_units(0):
+							if is_instance_valid(u) and u.has_method("attack_move_to"):
+								u.attack_move_to(target_point)
+					return
+				
 				if result:
 					var collider: Node = result.collider
 					if collider.is_in_group("buildings"):
@@ -179,7 +192,7 @@ func _unhandled_input(event: InputEvent) -> void:
 						select_building(collider)
 						return
 					elif collider.is_in_group("units"):
-						selected_building = null
+						_deselect_building()
 						if Input.is_key_pressed(KEY_SHIFT):
 							UnitManager.select_unit(collider)
 						else:
@@ -189,6 +202,7 @@ func _unhandled_input(event: InputEvent) -> void:
 						ui.on_unit_selected(collider)
 					else:
 						# Klick på marken utan träff → avmarkera allt
+						_deselect_building()
 						UnitManager.deselect_all_units()
 						var ui = get_node("../HUD")
 						ui.on_selection_cleared()
@@ -317,23 +331,26 @@ func set_startup_resource_values() -> void:
 		ResourceManager.add(player_id, "stone", 300)
 		ResourceManager.add(player_id, "population", 15)
 
-func select_building(building: Node):
-	# Deselect previous
+func select_building(building: Node) -> void:
+	UnitManager.deselect_all_units()
 	if selected_building and selected_building.has_method("set_selected"):
 		selected_building.set_selected(false)
-	# Select new
 	selected_building = building
 	if building and building.has_method("set_selected"):
 		building.set_selected(true)
-
 	var ui = get_node("../HUD")
 	ui.on_building_selected(building)
 
+func _deselect_building() -> void:
+	if selected_building and selected_building.has_method("set_selected"):
+		selected_building.set_selected(false)
+	selected_building = null
+
 func on_drag_select(units_in_area: Array):
+	_deselect_building()
 	UnitManager.deselect_all_units()
 	for unit in units_in_area:
 		UnitManager.select_unit(unit)
-
 	var ui = get_node("../HUD")
 	if units_in_area.is_empty():
 		ui.on_selection_cleared()
@@ -426,10 +443,7 @@ func get_footprint_cells(center: Vector3, size: Vector2i) -> Array:
 			cells.append(Vector2i(cell_x, cell_z))
 	return cells
 
-
-
-
-# -- Game
+# -- Game ---
 func _check_win_condition() -> void:
 	var teams_with_buildings: Dictionary = {}  # team_id -> true
 	for b in get_tree().get_nodes_in_group("buildings"):
@@ -530,3 +544,8 @@ func is_within_map_bounds(pos: Vector3, margin: float = 3.0) -> bool:
 		return true  # okänt läge – hellre tillåta än blockera all byggnation
 	return pos.x > _map_bounds.position.x + margin and pos.x < _map_bounds.position.x + _map_bounds.size.x - margin \
 		and pos.z > _map_bounds.position.z + margin and pos.z < _map_bounds.position.z + _map_bounds.size.z - margin
+
+# --- Combat ---
+
+func start_attack_move_mode() -> void:
+	pending_attack_move = true

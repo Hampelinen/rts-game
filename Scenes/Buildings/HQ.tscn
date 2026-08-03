@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://baukpusne04au"]
+[gd_scene load_steps=11 format=3 uid="uid://baukpusne04au"]
 
 [ext_resource type="Texture2D" uid="uid://cmr5e34t4kd7y" path="res://Assets/Sprites/building_selected.png" id="1_8fl8c"]
 [ext_resource type="Script" uid="uid://dtietuba5v26e" path="res://Scripts/buildings/Building.gd" id="1_stk26"]
@@ -13,9 +13,7 @@
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_6dqju"]
 
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_kjb2r"]
-
-[node name="HQ" type="StaticBody3D" groups=["buildings", "dropoff"]]
+[node name="HQ" type="StaticBody3D" groups=["dropoff"]]
 script = ExtResource("1_stk26")
 building_type = "HQ"
 
@@ -28,8 +26,8 @@ mesh = SubResource("BoxMesh_t5t5a")
 transform = Transform3D(4, 0, 0, 0, 2, 0, 0, 0, 4, 0, 1, 0)
 shape = SubResource("BoxShape3D_6dqju")
 
-[node name="Selected" type="Sprite3D" parent="."]
-transform = Transform3D(4, 0, 0, 0, -1.74846e-07, 4, 0, -4, -1.74846e-07, 0, 0, 0)
+[node name="Selected" type="Sprite3D" parent="." groups=["buildings"]]
+transform = Transform3D(7, 0, 0, 0, -3.0598e-07, 7, 0, -7, -3.0598e-07, 0, 0.014, 0)
 visible = false
 texture = ExtResource("1_8fl8c")
 
@@ -63,10 +61,6 @@ transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, 0, 0, 0)
 radius = 3.0
 vertices = PackedVector3Array(-1.0093, 0, 1.00855, 0.990964, 0, 0.986545, 0.988845, 0, -0.989959, -0.969602, 0, -0.999309, -1.0162, 0, 0.591092)
 carve_navigation_mesh = true
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationObstacle3D"]
-transform = Transform3D(4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0)
-shape = SubResource("CylinderShape3D_kjb2r")
 
 [node name="DropoffPoint" type="Marker3D" parent="."]
 

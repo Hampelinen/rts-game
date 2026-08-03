@@ -60,6 +60,14 @@ func get_current_progress(building: Node) -> float:
 	var train_time: float = float(UnitData.units[current["unit_type"]].get("TrainTime", 5.0))
 	return 1.0 - (current["timer"] / train_time)
 
+func get_queue_types(building: Node) -> Array:
+	if building == null or not _training_queues.has(building):
+		return []
+	var types: Array = []
+	for item in _training_queues[building]:
+		types.append(item["unit_type"])
+	return types
+
 # ---- Intern spawn ----
 
 func _do_spawn(unit_type: String, position: Vector3, owner_id: int = 0) -> void:
